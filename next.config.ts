@@ -14,6 +14,12 @@ const nextConfig: NextConfig = {
   experimental: {
     // Keeps dev compilation focused on the routes being edited.
     optimizePackageImports: ["lucide-react", "gsap", "@gsap/react"],
+    // Cache visited routes in the client-side Router Cache so subsequent visits
+    // render already-loaded data immediately without re-showing the skeleton.
+    staleTimes: {
+      dynamic: 300,
+      static: 300,
+    },
   },
 };
 
