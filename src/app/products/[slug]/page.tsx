@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Info } from "lucide-react";
-import { ProductMedia } from "@/components/products/ProductMedia";
+import { ProductDetailHero } from "@/components/products/ProductDetailHero";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductApplicationsShowcase } from "@/components/products/ProductApplicationsShowcase";
 import { ProductQualityInspection } from "@/components/products/ProductQualityInspection";
@@ -163,94 +163,12 @@ export default async function ProductPage({ params }: PageProps) {
             <span className="font-semibold text-ink">{product.codes.plain}</span>
           </nav>
 
-          <div className="mt-5 lg:mt-[1.2vw] grid items-start lg:items-stretch gap-8 lg:gap-[2.5vw] pb-10 lg:pb-[2.5vw] lg:grid-cols-12">
-            <div className="flex flex-col lg:col-span-5 lg:h-full">
-              <div className="flex flex-col lg:h-full">
-                <ProductMedia
-                  src={product.image}
-                  alt={product.imageAlt}
-                  capacity={capacityDisplay(product)}
-                  category={applicationNames.join(" · ")}
-                  className="lg:h-full"
-                />
-              </div>
-            </div>
-
-            <Reveal className="lg:col-span-7 min-w-0">          
-              <div className="min-w-0">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between min-w-0">
-                  <h1 className="sheen-ink font-display text-[clamp(1.85rem,5.2vw,2.75rem)] lg:text-[2.6vw] font-semibold tracking-tight text-ink sm:text-4xl md:text-5xl lg:leading-[1.12] break-words">
-                    {product.name}
-                  </h1>
-
-                  {/* Product codes badge — responsive layout wrapping on small phones */}
-                  <div className="flex flex-wrap shrink-0 items-center gap-2 lg:gap-[0.5vw] self-start sm:mt-1 lg:mt-[0.2vw]">
-                    <div className="rounded-xl lg:rounded-[0.7vw] border border-line bg-white px-3 py-1.5 lg:px-[0.8vw] lg:py-[0.35vw] text-center shadow-2xs sm:px-3.5">
-                      <span className="block text-[10px] lg:text-[0.65vw] font-semibold uppercase tracking-[0.14em] text-mid">
-                        Plain Code
-                      </span>
-                      <span className="flex items-center justify-center font-mono text-[16px] sm:text-[18px] md:text-[20px] lg:text-[1.2vw] font-semibold tracking-tight text-ink">
-                        {product.codes.plain}
-                      </span>
-                    </div>
-
-                    {product.codes.tin && (
-                      <div className="rounded-xl lg:rounded-[0.7vw] border border-brand/25 bg-white px-3 py-1.5 lg:px-[0.8vw] lg:py-[0.35vw] text-center shadow-2xs sm:px-3.5">
-                        <span className="block text-[10px] lg:text-[0.65vw] font-semibold uppercase tracking-[0.14em] text-brand">
-                          Tin/Sp. Code
-                        </span>
-                        <span className="flex items-center justify-center font-mono text-[16px] sm:text-[18px] md:text-[20px] lg:text-[1.2vw] font-semibold tracking-tight text-brand">
-                          {product.codes.tin}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <p className="mt-3.5 lg:mt-[0.9vw] max-w-xl lg:max-w-[36vw] text-[14.5px] lg:text-[1vw] leading-relaxed text-mid sm:text-[15.5px]" data-reveal>
-                  {product.summary}
-                </p>
-
-                {/* Specification table — enhanced readability & typography */}
-                <dl className="mt-6 sm:mt-7 lg:mt-[1.4vw] border-t border-line" data-reveal>
-                  {specRows.map((row) => (
-                    <div
-                      key={row.label}
-                      className="flex flex-col gap-0.5 border-b border-line py-3 sm:py-3.5 lg:py-[0.75vw] sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 lg:gap-[1.5vw]"
-                    >
-                      <dt className="text-[14px] lg:text-[0.92vw] font-medium text-mid sm:text-[15px]">
-                        {row.label}
-                      </dt>
-                      <dd className="text-[14.5px] lg:text-[0.95vw] font-medium text-slate-800 sm:max-w-[65%] sm:text-right sm:text-[15.5px] break-words">
-                        {row.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-
-                {/* CTAs */}
-                <div className="mt-6 lg:mt-[1.4vw] flex flex-col gap-3 lg:gap-[0.8vw] sm:flex-row sm:flex-wrap sm:items-center" data-reveal>
-                  <Link
-                    href={`/contact?product=${product.slug}`}
-                    prefetch={true}
-                    className="group inline-flex h-11 lg:h-[2.8vw] items-center justify-center gap-2 lg:gap-[0.5vw] rounded-lg lg:rounded-[0.5vw] bg-brand px-5 lg:px-[1.4vw] text-sm lg:text-[0.92vw] font-medium text-white transition-colors hover:bg-brand-dark"
-                  >
-                    <span>Enquire about {product.codes.plain}</span>
-                    <ArrowRight className="h-4 w-4 lg:h-[1vw] lg:w-[1vw] transition-transform duration-300 group-hover:translate-x-1" />
-                  </Link>
-                  <Link
-                    href="/products"
-                    prefetch={true}
-                    className="inline-flex h-11 lg:h-[2.8vw] items-center justify-center gap-2 lg:gap-[0.5vw] rounded-lg lg:rounded-[0.5vw] border border-ink/20 px-5 lg:px-[1.4vw] text-sm lg:text-[0.92vw] font-medium text-ink transition-colors hover:border-ink hover:bg-slate-50"
-                  >
-                    <ArrowLeft className="h-4 w-4 lg:h-[1vw] lg:w-[1vw]" />
-                    <span>Back to products</span>
-                  </Link>
-                </div>
-              </div>
-
-            </Reveal>
-          </div>
+          <ProductDetailHero
+            product={product}
+            specRows={specRows}
+            capacity={capacityDisplay(product)}
+            category={applicationNames.join(" · ")}
+          />
         </div>
       </div>
 
