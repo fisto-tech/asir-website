@@ -357,20 +357,20 @@ export function ProductsBrowser() {
             </div>
 
             {consolidated.length > 0 && (
-              <div className="mt-5 lg:mt-[1vw] flex flex-col gap-3 lg:gap-[0.6vw] border-y border-line py-3 lg:py-[0.7vw] sm:flex-row sm:flex-wrap sm:items-center">
-                <span className="text-[11px] lg:text-[0.72vw] font-semibold uppercase tracking-[0.16em] text-mid">
+              <div className="mt-5 lg:mt-[1vw] flex flex-col gap-3 lg:gap-[0.6vw] border-y border-line py-2.5 lg:py-[0.6vw] sm:flex-row sm:flex-wrap sm:items-center">
+                <span className="inline-flex h-5 lg:h-[1.2vw] items-center text-[11px] lg:text-[0.72vw] font-semibold uppercase leading-none tracking-[0.16em] text-mid">
                   Active
                 </span>
-                <ul className="flex flex-wrap items-center divide-line sm:divide-x">
+                <ul className="flex flex-wrap items-center gap-y-2 divide-line sm:divide-x">
                   {consolidated.map((chip) => (
-                    <li key={chip.key} className="py-1 sm:px-3 sm:first:pl-0">
-                      <span className="inline-flex items-center gap-2.5 lg:gap-[0.6vw]">
-                        <span className="text-[13px] lg:text-[0.85vw] text-ink">{chip.label}</span>
+                    <li key={chip.key} className="flex h-5 lg:h-[1.2vw] items-center sm:px-3 sm:first:pl-0">
+                      <span className="inline-flex items-center gap-2 lg:gap-[0.5vw] leading-none">
+                        <span className="text-[13px] lg:text-[0.85vw] leading-none text-ink">{chip.label}</span>
                         <button
                           type="button"
                           onClick={chip.remove}
                           aria-label={`Remove ${chip.label} filter`}
-                          className="flex h-5 w-5 lg:h-[1.2vw] lg:w-[1.2vw] items-center justify-center rounded-full border border-line text-mid transition-colors duration-300 hover:border-brand hover:bg-brand hover:text-white"
+                          className="flex h-5 w-5 lg:h-[1.2vw] lg:w-[1.2vw] shrink-0 items-center justify-center rounded-full border border-line text-mid transition-colors duration-300 hover:border-brand hover:bg-brand hover:text-white"
                         >
                           <X className="h-3 w-3 lg:h-[0.75vw] lg:w-[0.75vw]" />
                         </button>
@@ -381,7 +381,7 @@ export function ProductsBrowser() {
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="self-start text-left text-[13px] lg:text-[0.85vw] text-mid underline decoration-line underline-offset-4 transition-colors hover:text-ink sm:ml-auto sm:self-auto"
+                  className="inline-flex h-5 lg:h-[1.2vw] items-center self-start text-left text-[13px] lg:text-[0.85vw] leading-none text-mid underline decoration-line underline-offset-4 transition-colors hover:text-ink sm:ml-auto sm:self-center"
                 >
                   Clear all
                 </button>
@@ -581,18 +581,6 @@ function FilterPanel({
 }) {
   return (
     <div className="space-y-4">
-      <FilterGroup legend="Product name" activeCount={filters.names.length}>
-        {filterOptions.names.map((option) => (
-          <CheckRow
-            key={option.value}
-            checked={filters.names.includes(option.value)}
-            onChange={() => toggle("names", option.value)}
-            label={option.label}
-            count={option.count}
-          />
-        ))}
-      </FilterGroup>
-
       {!hideApplications && (
         <FilterGroup legend="Application" activeCount={filters.applications.length}>
           <div className="space-y-2.5">
@@ -615,6 +603,18 @@ function FilterPanel({
           </div>
         </FilterGroup>
       )}
+
+      <FilterGroup legend="Product name" activeCount={filters.names.length}>
+        {filterOptions.names.map((option) => (
+          <CheckRow
+            key={option.value}
+            checked={filters.names.includes(option.value)}
+            onChange={() => toggle("names", option.value)}
+            label={option.label}
+            count={option.count}
+          />
+        ))}
+      </FilterGroup>
 
       <FilterGroup legend="Lid options" activeCount={filters.lids.length}>
         {filterOptions.lids.map((option) => (

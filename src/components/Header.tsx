@@ -33,30 +33,6 @@ function DropdownProductItem({
   isParentOpen: boolean;
 }) {
   const [loaded, setLoaded] = useState(false);
-  const imgRef = useRef<HTMLImageElement | null>(null);
-
-  // When popup opens, display skeleton loading for images & texts then reveal smoothly
-  useEffect(() => {
-    if (!isParentOpen) {
-      setLoaded(false);
-      return;
-    }
-
-    let timer: NodeJS.Timeout;
-    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
-      timer = setTimeout(() => {
-        setLoaded(true);
-      }, 260);
-    }
-
-    return () => clearTimeout(timer);
-  }, [isParentOpen]);
-
-  const onImageLoad = () => {
-    if (isParentOpen) {
-      setLoaded(true);
-    }
-  };
 
   return (
     <Link
@@ -74,15 +50,15 @@ function DropdownProductItem({
             />
           )}
           <Image
-            ref={imgRef}
             src={item.img}
             alt={item.title}
             width={120}
             height={120}
+            loading="eager"
             sizes="(min-width:1024px) 3vw, 44px"
-            onLoad={onImageLoad}
-            onError={onImageLoad}
-            className={`relative z-10 max-h-9 lg:max-h-[2.4vw] w-auto object-contain transition-opacity duration-300 group-hover:scale-105 drop-shadow-[0_2px_5px_rgba(0,0,0,0.25)] ${
+            onLoad={() => setLoaded(true)}
+            onError={() => setLoaded(true)}
+            className={`relative z-10 max-h-9 lg:max-h-[2.4vw] w-auto object-contain transition-opacity duration-200 group-hover:scale-105 drop-shadow-[0_2px_5px_rgba(0,0,0,0.25)] ${
               loaded ? "opacity-100" : "opacity-0"
             }`}
           />
@@ -646,7 +622,7 @@ export function Header() {
           id="products-menu"
           ref={modalRef}
           aria-hidden={!productsOpen}
-          className={`hidden lg:block absolute left-1/2 -translate-x-1/2 top-full pt-1.5 w-[min(1040px,calc(100vw-2.5rem))] lg:w-[68vw] transition-opacity duration-100 ease-out ${
+          className={`hidden lg:block absolute left-1/2 -translate-x-1/2 top-full pt-1.5 w-[min(1040px,calc(100vw-2.5rem))] lg:w-[68vw] transform-gpu transition-opacity duration-100 ease-out ${
             productsOpen
               ? "visible opacity-100 pointer-events-auto"
               : "invisible opacity-0 pointer-events-none"
@@ -667,16 +643,18 @@ export function Header() {
             </div>
 
             {/* Responsive grid matching user reference UI */}
-            <div className="mt-4 lg:mt-[1vw] grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 lg:gap-[0.8vw] max-h-[60vh] lg:max-h-[30vw] overflow-y-auto pr-1">
-              {navProductItems.map((item) => (
-                <DropdownProductItem
-                  key={item.slug}
-                  item={item}
-                  onNavigate={navigateTo}
-                  isParentOpen={productsOpen}
-                />
-              ))}
-            </div>
+            {productsOpen && (
+              <div className="mt-4 lg:mt-[1vw] grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 lg:gap-[0.8vw] max-h-[60vh] lg:max-h-[30vw] overflow-y-auto pr-1">
+                {navProductItems.map((item) => (
+                  <DropdownProductItem
+                    key={item.slug}
+                    item={item}
+                    onNavigate={navigateTo}
+                    isParentOpen={productsOpen}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </header>

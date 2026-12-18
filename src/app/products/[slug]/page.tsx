@@ -72,15 +72,7 @@ export default async function ProductPage({ params }: PageProps) {
   const lids = lidsFor(product);
   const related = getRelatedProducts(product, 3);
 
-  // Extract GSL and OFC specifications
-  const gslMatch = product.specs.gslOfc.match(/GSL\s*([^/]+)/i)?.[1]?.trim();
-  const ofcMatch = product.specs.gslOfc.match(/OFC\s*(.+)/i)?.[1]?.trim();
-
-  const brimfulValue = product.specs.brimful
-    ? (gslMatch ? `${product.specs.brimful} (${gslMatch})` : product.specs.brimful)
-    : (gslMatch || "—");
-
-  const ofcValue = ofcMatch || product.specs.gslOfc || "—";
+  const ofcValue = product.specs.gslOfc || "—";
 
   const lidStr = lids.length > 0 ? lids.join(", ") : "";
   const lockStr = product.locks.length > 0 ? product.locks.join(", ") : "";
@@ -89,9 +81,9 @@ export default async function ProductPage({ params }: PageProps) {
   const specRows: { label: string; value: string }[] = [
     { label: "Capacity", value: capacityDisplay(product) },
     { label: "Material", value: product.material || "Polypropylene (PP)" },
-    { label: "Brimful capacity (GSL)", value: brimfulValue },
     { label: "OFC (Optimum Filling Capacity)", value: ofcValue },
     { label: "Height", value: product.specs.height },
+    { label: "Bottom", value: product.specs.bottom },
     { label: "Weight", value: product.specs.weight ?? "Available on enquiry" },
     { label: "Lid Options / Lock Type", value: lidAndLockValue },
   ];
@@ -111,9 +103,9 @@ export default async function ProductPage({ params }: PageProps) {
     additionalProperty: [
       { "@type": "PropertyValue", name: "Capacity", value: capacityDisplay(product) },
       { "@type": "PropertyValue", name: "Material", value: product.material || "Polypropylene (PP)" },
-      { "@type": "PropertyValue", name: "Brimful capacity (GSL)", value: brimfulValue },
       { "@type": "PropertyValue", name: "OFC (Optimum Filling Capacity)", value: ofcValue },
       { "@type": "PropertyValue", name: "Height", value: product.specs.height },
+      { "@type": "PropertyValue", name: "Bottom", value: product.specs.bottom },
       { "@type": "PropertyValue", name: "Weight", value: product.specs.weight ?? "Available on enquiry" },
       { "@type": "PropertyValue", name: "Lid Options / Lock Type", value: lidAndLockValue },
       { "@type": "PropertyValue", name: "Product codes", value: codesFor(product).join(", ") },
