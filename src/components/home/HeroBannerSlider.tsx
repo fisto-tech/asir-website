@@ -17,6 +17,7 @@ interface BannerSlide {
   backgroundImage: string;
   productImage: string;
   productAlt: string;
+  productClassName?: string;
   eyebrow: string;
   eyebrowHighlight: string;
   highlightClass: string;
@@ -63,6 +64,7 @@ const bannerSlides: BannerSlide[] = [
     backgroundImage: "/images/hero/hero-background-2.webp",
     productImage: "/images/hero/hero-container-agro.webp",
     productAlt: "ASIR Heavy-Duty Agro & Chemical Containers Lineup",
+    productClassName: "scale-[0.94] origin-bottom translate-y-[4%]",
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
     highlightClass: "text-[#4ade80]", // Fresh Agro Green
@@ -90,6 +92,7 @@ const bannerSlides: BannerSlide[] = [
     backgroundImage: "/images/hero/hero-background-3.webp",
     productImage: "/images/hero/hero-container-food.webp",
     productAlt: "ASIR Hygienic Certified Food-Grade Containers Lineup",
+    productClassName: "scale-[0.95] origin-bottom translate-y-[2%] -translate-x-[2%]",
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
     highlightClass: "text-[#fbbf24]", // Golden Amber
@@ -741,7 +744,7 @@ export function HeroBannerSlider() {
                   priority={idx === 0}
                   quality={95}
                   sizes="(max-width: 640px) 95vw, (max-width: 1024px) 80vw, 47vw"
-                  className="object-contain object-bottom drop-shadow-[0_16px_36px_rgba(0,0,0,0.45)] select-none pointer-events-none"
+                  className={`object-contain object-bottom drop-shadow-[0_16px_36px_rgba(0,0,0,0.45)] select-none pointer-events-none ${slide.productClassName ?? ""}`}
                 />
               </div>
             ))}
