@@ -18,6 +18,37 @@ const navProductItems = products.map((item) => ({
   img: item.image,
 }));
 
+// Module-level session cache so loaded product thumbnails never flash skeletons again
+const SESSION_CACHE_KEY = "asir_nav_product_images_loaded";
+const loadedProductImages = new Set<string>();
+
+function markImageLoaded(src: string) {
+  loadedProductImages.add(src);
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(
+        SESSION_CACHE_KEY,
+        JSON.stringify(Array.from(loadedProductImages))
+      );
+    } catch {}
+  }
+}
+
+function isImageCached(src: string): boolean {
+  if (loadedProductImages.has(src)) return true;
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.sessionStorage.getItem(SESSION_CACHE_KEY);
+      if (raw) {
+        const list = JSON.parse(raw) as string[];
+        list.forEach((s) => loadedProductImages.add(s));
+        return loadedProductImages.has(src);
+      }
+    } catch {}
+  }
+  return false;
+}
+
 function DropdownProductItem({
   item,
   onNavigate,
@@ -32,7 +63,18 @@ function DropdownProductItem({
   onNavigate: (href: string, e?: React.MouseEvent) => void;
   isParentOpen: boolean;
 }) {
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => loadedProductImages.has(item.img));
+
+  useEffect(() => {
+    if (!loaded && isImageCached(item.img)) {
+      setLoaded(true);
+    }
+  }, [item.img, loaded]);
+
+  const handleDone = () => {
+    markImageLoaded(item.img);
+    setLoaded(true);
+  };
 
   return (
     <Link
@@ -56,8 +98,8 @@ function DropdownProductItem({
             height={120}
             loading="eager"
             sizes="(min-width:1024px) 3vw, 44px"
-            onLoad={() => setLoaded(true)}
-            onError={() => setLoaded(true)}
+            onLoad={handleDone}
+            onError={handleDone}
             className={`relative z-10 max-h-9 lg:max-h-[2.4vw] w-auto object-contain transition-opacity duration-200 group-hover:scale-105 drop-shadow-[0_2px_5px_rgba(0,0,0,0.25)] ${
               loaded ? "opacity-100" : "opacity-0"
             }`}
@@ -642,19 +684,20 @@ export function Header() {
               </div>
             </div>
 
-            {/* Responsive grid matching user reference UI */}
-            {productsOpen && (
-              <div className="mt-4 lg:mt-[1vw] grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 lg:gap-[0.8vw] max-h-[60vh] lg:max-h-[30vw] overflow-y-auto pr-1">
-                {navProductItems.map((item) => (
-                  <DropdownProductItem
-                    key={item.slug}
-                    item={item}
-                    onNavigate={navigateTo}
-                    isParentOpen={productsOpen}
-                  />
-                ))}
-              </div>
-            )}
+            {/* Responsive grid kept mounted so images stay cached without reloading skeletons */}
+            <div
+              data-lenis-prevent
+              className="mt-4 lg:mt-[1vw] grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 lg:gap-[0.8vw] max-h-[60vh] lg:max-h-[30vw] overflow-y-auto overscroll-contain pr-1"
+            >
+              {navProductItems.map((item) => (
+                <DropdownProductItem
+                  key={item.slug}
+                  item={item}
+                  onNavigate={navigateTo}
+                  isParentOpen={productsOpen}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </header>
