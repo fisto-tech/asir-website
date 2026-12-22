@@ -7,13 +7,14 @@ import { gsap, useGSAP, reduceMotion } from "@/lib/animations";
 type ProductMediaProps = {
   src: string;
   alt: string;
+  lidImage?: string;
   capacity?: string;
   category?: string;
   className?: string;
 };
 
 /** Representative detail shots shown beneath the main packshot. */
-const detailShots = [
+const defaultDetailShots = [
   {
     src: "/images/detail/lid-tind.jpg",
     alt: "Representative close-up of a lid with a tear-off tamper band",
@@ -30,8 +31,18 @@ const detailShots = [
  * Product hero image: masked clip reveal on load, gentle parallax on scroll and
  * a subtle continuous float that stops under reduced-motion.
  */
-export function ProductMedia({ src, alt, className }: ProductMediaProps) {
+export function ProductMedia({ src, alt, lidImage, className }: ProductMediaProps) {
   const root = useRef<HTMLDivElement | null>(null);
+  const detailShots = lidImage
+    ? [
+        {
+          src: lidImage,
+          alt: `${alt} — lid closure detail`,
+          caption: "Closure detail",
+        },
+        defaultDetailShots[1],
+      ]
+    : defaultDetailShots;
 
   useGSAP(
     () => {
@@ -78,7 +89,11 @@ export function ProductMedia({ src, alt, className }: ProductMediaProps) {
                 alt={shot.alt}
                 fill
                 sizes="(max-width: 1024px) 46vw, 24vw"
-                className="ambient-media-slow object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/shot:scale-108"
+                className={
+                  shot.src.includes("/product-images/")
+                    ? "ambient-media-slow object-contain p-3 sm:p-4 transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/shot:scale-108"
+                    : "ambient-media-slow object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/shot:scale-108"
+                }
               />
             </span>
           </figure>

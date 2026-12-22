@@ -804,3 +804,40 @@ export const rangeStats = {
 export const allCodes = products.flatMap((product) =>
   codesFor(product).map((code) => ({ code, product })),
 );
+
+/** Lid / closure detail image derived from product code, application, and capacity. */
+export const lidImageFor = (product: Product): string => {
+  const code = product.codes.plain.trim().toLowerCase();
+  const isPaintOrLubeOrAgro =
+    product.applications.includes("paint") ||
+    product.applications.includes("lube") ||
+    product.applications.includes("agro");
+
+  if (!isPaintOrLubeOrAgro) {
+    // Food containers: orange for spout lid, green for plain lid
+    if (product.applications.includes("food")) {
+      return product.lids.includes("Spout lid") || code.endsWith("s")
+        ? "/images/products/product-images/orange.webp"
+        : "/images/products/product-images/green.webp";
+    }
+    return "/images/detail/lid-tind.jpg";
+  }
+
+  // Tint lid for product codes ending with "t"
+  if (code.endsWith("t")) {
+    return "/images/products/product-images/red.webp";
+  }
+
+  // Blue plain lid for 500 ml, 1 L, and 4 L paint/lube models
+  const isBlueSize =
+    (product.capacity.value === 500 && product.capacity.unit === "ml") ||
+    (product.capacity.value === 1 && product.capacity.unit === "L") ||
+    (product.capacity.value === 4 && product.capacity.unit === "L");
+
+  if (isBlueSize && (product.applications.includes("paint") || product.applications.includes("lube"))) {
+    return "/images/products/product-images/blue.webp";
+  }
+
+  // Yellow plain lid for all other plain paint, lube, and agro models
+  return "/images/products/product-images/yellow.webp";
+};

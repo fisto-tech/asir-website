@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ProductMedia } from "@/components/products/ProductMedia";
 import { ProductSpecsInteractive } from "@/components/products/ProductSpecsInteractive";
-import type { Product } from "@/data/products";
+import { lidImageFor, type Product } from "@/data/products";
 
 export type Variant = "plain" | "tin";
 
@@ -83,6 +83,7 @@ export function ProductDetailHero({
           <ProductMedia
             src={product.image}
             alt={product.imageAlt}
+            lidImage={lidImageFor(product)}
             capacity={capacity}
             category={category}
             className="lg:h-full"
