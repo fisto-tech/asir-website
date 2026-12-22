@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { ScrollTrigger, useGSAP, reduceMotion } from "@/lib/animations";
 
-const TOTAL_FRAMES = 440;
+const TOTAL_FRAMES = 242;
 
 const getFrameUrl = (index: number) => {
   const frameNum = String(index + 1).padStart(5, "0");

@@ -37,6 +37,7 @@ const bannerSlides: BannerSlide[] = [
     backgroundImage: "/images/hero/hero-background-1.webp",
     productImage: "/images/hero/hero-container-paint.webp",
     productAlt: "ASIR White Polypropylene Paint & Coatings Containers Lineup",
+    productClassName: "",
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
     highlightClass: "text-[#f59e0b]", // Amber / Warm Gold
@@ -64,7 +65,7 @@ const bannerSlides: BannerSlide[] = [
     backgroundImage: "/images/hero/hero-background-2.webp",
     productImage: "/images/hero/hero-container-agro.webp",
     productAlt: "ASIR Heavy-Duty Agro & Chemical Containers Lineup",
-    productClassName: "scale-[0.94] origin-bottom translate-y-[4%]",
+    productClassName: "scale-[0.9] lg:scale-[0.88] origin-bottom",
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
     highlightClass: "text-[#4ade80]", // Fresh Agro Green
@@ -92,7 +93,7 @@ const bannerSlides: BannerSlide[] = [
     backgroundImage: "/images/hero/hero-background-3.webp",
     productImage: "/images/hero/hero-container-food.webp",
     productAlt: "ASIR Hygienic Certified Food-Grade Containers Lineup",
-    productClassName: "scale-[0.95] origin-bottom translate-y-[2%] -translate-x-[2%]",
+    productClassName: "scale-[0.94] lg:scale-[0.95] origin-bottom lg:-translate-x-[2%]",
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
     highlightClass: "text-[#fbbf24]", // Golden Amber
@@ -120,6 +121,7 @@ const bannerSlides: BannerSlide[] = [
     backgroundImage: "/images/hero/hero-background-4.webp",
     productImage: "/images/hero/hero-container-lube.webp",
     productAlt: "ASIR Industrial Lubricants & Oils Containers Lineup",
+    productClassName: "",
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
     highlightClass: "text-[#38bdf8]", // Petroleum Cyan
@@ -159,15 +161,22 @@ export function HeroBannerSlider() {
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const lastNavTimeRef = useRef<number>(0);
 
   const total = bannerSlides.length;
   const currentSlide = bannerSlides[currentIndex];
 
   const nextSlide = useCallback(() => {
+    const now = Date.now();
+    if (now - lastNavTimeRef.current < 550) return;
+    lastNavTimeRef.current = now;
     setCurrentIndex((prev) => (prev + 1) % total);
   }, [total]);
 
   const prevSlide = useCallback(() => {
+    const now = Date.now();
+    if (now - lastNavTimeRef.current < 550) return;
+    lastNavTimeRef.current = now;
     setCurrentIndex((prev) => (prev - 1 + total) % total);
   }, [total]);
 
@@ -454,6 +463,7 @@ export function HeroBannerSlider() {
   // Keyboard navigation (ArrowLeft / ArrowRight)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
       if (e.key === "ArrowLeft") prevSlide();
       if (e.key === "ArrowRight") nextSlide();
     };
@@ -719,7 +729,7 @@ export function HeroBannerSlider() {
                      lg:pointer-events-none lg:p-0 lg:mt-0 lg:flex-none
                      lg:absolute 
                      lg:right-[3.5vw] 
-                     lg:bottom-[2.5vw] 
+                     lg:bottom-[clamp(14px,2.2vw,36px)] 
                      lg:w-[47vw] 
                      max-w-[400px] sm:max-w-[520px] md:max-w-[640px] lg:max-w-none 
                      lg:mx-0 mx-auto will-change-transform"
