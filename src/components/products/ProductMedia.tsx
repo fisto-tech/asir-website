@@ -86,7 +86,7 @@ export function ProductMedia({ src, alt, lidImage, className }: ProductMediaProp
             <span
               className={
                 shot.src.includes("/product-images/")
-                  ? "relative block h-[145px] sm:h-[180px] md:h-[210px] lg:h-[11.5vw] overflow-hidden rounded-[14px] lg:rounded-[0.8vw] bg-[radial-gradient(circle_at_50%_40%,#2e3238_0%,#181a1e_100%)] border border-[#2a2e34]"
+                  ? "relative block h-[145px] sm:h-[180px] md:h-[210px] lg:h-[11.5vw] overflow-hidden rounded-[14px] lg:rounded-[0.8vw] bg-[#e9ecef] border border-[#d6dae0]"
                   : "relative block h-[145px] sm:h-[180px] md:h-[210px] lg:h-[11.5vw] overflow-hidden rounded-[14px] lg:rounded-[0.8vw] bg-[#cde2fd]/50 border border-[#b8d6fa]/60"
               }
             >
@@ -97,7 +97,7 @@ export function ProductMedia({ src, alt, lidImage, className }: ProductMediaProp
                 sizes="(max-width: 1024px) 46vw, 24vw"
                 className={
                   shot.src.includes("/product-images/")
-                    ? "ambient-media-slow object-contain p-3 sm:p-4 drop-shadow-[0_10px_22px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/shot:scale-108"
+                    ? "ambient-media-slow object-contain p-3 sm:p-4 drop-shadow-[0_6px_14px_rgba(0,0,0,0.16)] transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/shot:scale-108"
                     : "ambient-media-slow object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/shot:scale-108"
                 }
               />
