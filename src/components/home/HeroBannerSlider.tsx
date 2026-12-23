@@ -117,6 +117,27 @@ export function HeroBannerSlider() {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [firstFrameReady, setFirstFrameReady] = useState(false);
+  const [heroRevealed, setHeroRevealed] = useState(false);
+
+  // Wait for Preloader curtain exit before revealing the first hero text
+  useEffect(() => {
+    const win = window as Window & { __asirPreloaderDone?: boolean };
+    if (win.__asirPreloaderDone) {
+      setHeroRevealed(true);
+      return;
+    }
+
+    const onDone = () => setHeroRevealed(true);
+    window.addEventListener("asir:preloader-done", onDone, { once: true });
+
+    // Safety fallback in case Preloader is skipped/absent
+    const fallbackTimer = setTimeout(() => setHeroRevealed(true), 8500);
+
+    return () => {
+      window.removeEventListener("asir:preloader-done", onDone);
+      clearTimeout(fallbackTimer);
+    };
+  }, []);
 
   const ensureCacheArray = useCallback((basePath: string, count: number) => {
     let arr = cacheRef.current.get(basePath);
@@ -426,6 +447,11 @@ export function HeroBannerSlider() {
         gsap.killTweensOf(el);
 
         if (idx === activeIndex) {
+          if (idx === 0 && !heroRevealed) {
+            gsap.set(el, { opacity: 1, zIndex: 10 });
+            gsap.set(lines, { y: "120%", opacity: 0 });
+            return;
+          }
           gsap.set(el, { opacity: 1, zIndex: 10 });
           gsap.fromTo(
             lines,
@@ -435,7 +461,7 @@ export function HeroBannerSlider() {
               opacity: 1,
               duration: 0.8,
               stagger: 0.085,
-              delay: 0.14,
+              delay: idx === 0 ? 0.18 : 0.14,
               ease: "expo.out",
               clearProps: "transform",
             }
@@ -457,7 +483,7 @@ export function HeroBannerSlider() {
         }
       });
     },
-    { scope: sectionRef, dependencies: [activeIndex] }
+    { scope: sectionRef, dependencies: [activeIndex, heroRevealed] }
   );
 
   const jumpToSlide = (idx: number) => {

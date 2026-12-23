@@ -45,6 +45,8 @@ export function Preloader() {
 
       exitTimer = setTimeout(() => {
         setExiting(true);
+        (window as Window & { __asirPreloaderDone?: boolean }).__asirPreloaderDone = true;
+        window.dispatchEvent(new CustomEvent("asir:preloader-done"));
         doneTimer = setTimeout(() => {
           setComplete(true);
         }, 650);

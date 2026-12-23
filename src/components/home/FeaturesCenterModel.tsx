@@ -29,6 +29,7 @@ export function FeaturesCenterModel() {
         src="/models/p20t.glb"
         alt="ASIR Containers 20L rigid pail 3D model"
         className="h-full w-full outline-none border-0 focus:outline-none focus-visible:outline-none"
+        environment-image="legacy"
         shadow-intensity="0.85"
         shadow-softness="1"
         exposure="1.08"
