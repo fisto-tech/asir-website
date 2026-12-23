@@ -418,6 +418,12 @@ export function FeaturesSection({ index = "02" }: Props) {
         <div className="hidden md:flex flex-1 items-center justify-center relative w-full my-auto py-6 lg:py-[1.5vw]">
           <div className="relative w-full max-w-[720px] lg:max-w-none lg:w-[64vw] h-[440px] md:h-[450px] lg:h-[36.5vw] mx-auto origin-center">
             
+            {/* Outer subtle dashed engineering orbit ring connecting the 8 feature nodes */}
+            <div
+              aria-hidden
+              className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[430px] h-[430px] md:w-[445px] md:h-[445px] lg:w-[32vw] lg:h-[32vw] rounded-full border border-dashed border-[#024182]/12 z-0"
+            />
+
             {/* Arrow Circle with Fading Opacity on Trailing Edges */}
             <div className="feature-orbit-ring absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] md:w-[320px] md:h-[320px] lg:w-[23vw] lg:h-[23vw] pointer-events-none select-none z-0">
               <svg
@@ -474,6 +480,11 @@ export function FeaturesSection({ index = "02" }: Props) {
 
             {/* Centerpiece: Interactive 3D Pail Model inside the orbit circle */}
             <div className="feature-center-pails absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[210px] h-[220px] md:w-[230px] md:h-[240px] lg:w-[17vw] lg:h-[18vw] flex items-center justify-center select-none z-10">
+              {/* Soft blue studio backdrop glow so the white 3D pail pops clearly */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -inset-6 lg:-inset-[2vw] rounded-full bg-[radial-gradient(circle_at_center,rgba(0,102,255,0.16)_0%,rgba(2,65,130,0.06)_48%,transparent_72%)]"
+              />
               <FeaturesCenterModel />
             </div>
 
@@ -520,11 +531,11 @@ export function FeaturesSection({ index = "02" }: Props) {
                         borderColor: item.color,
                         backgroundColor: item.bgColor,
                       }}
-                      className={`feature-badge-${index} relative flex h-10 w-10 md:h-11 md:w-11 lg:h-[3.2vw] lg:w-[3.2vw] items-center justify-center rounded-full border-[1.5px] transition-all duration-300 ease-out shrink-0 group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-[0_8px_20px_rgba(2,65,130,0.16)]`}
+                      className={`feature-badge-${index} relative flex h-10 w-10 md:h-11 md:w-11 lg:h-[3.2vw] lg:w-[3.2vw] items-center justify-center rounded-full border-[1.5px] transition-all duration-300 ease-out shrink-0 group-hover:scale-115 group-hover:rotate-6 group-hover:shadow-[0_8px_20px_rgba(2,65,130,0.16)]`}
                     >
                       <IconComponent
                         style={{ color: item.color }}
-                        className={`feature-icon-${index} h-5 w-5 md:h-5.5 md:w-5.5 lg:h-[1.6vw] lg:w-[1.6vw] transition-transform duration-300 ease-out group-hover:scale-110`}
+                        className={`feature-icon-${index} h-5 w-5 md:h-5.5 md:w-5.5 lg:h-[1.6vw] lg:w-[1.6vw] transition-transform duration-300 ease-out group-hover:scale-120`}
                         strokeWidth={2.2}
                       />
                     </div>

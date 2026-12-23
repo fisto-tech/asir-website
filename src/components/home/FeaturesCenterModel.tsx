@@ -24,10 +24,11 @@ export function FeaturesCenterModel() {
   }
 
   return (
-    <div className="relative h-full w-full cursor-grab active:cursor-grabbing pointer-events-auto">
+    <div className="relative h-full w-full cursor-grab active:cursor-grabbing pointer-events-auto outline-none focus:outline-none">
       <model-viewer
         src="/models/p20t.glb"
         alt="ASIR Containers 20L rigid pail 3D model"
+        className="h-full w-full outline-none border-0 focus:outline-none focus-visible:outline-none"
         shadow-intensity="0.85"
         shadow-softness="1"
         exposure="1.08"
@@ -49,6 +50,8 @@ export function FeaturesCenterModel() {
           height: "100%",
           backgroundColor: "transparent",
           outline: "none",
+          border: "none",
+          boxShadow: "none",
         }}
       />
     </div>
