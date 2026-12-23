@@ -642,8 +642,8 @@ export function Header() {
           {/* Desktop Right CTAs */}
           <div className="hidden items-center gap-5 xl:gap-6 lg:gap-[1.5vw] lg:flex">
             <a
-              href=""
-              target=""
+              href="https://asir-containers-idc-2.vercel.app/"
+              target="_blank"
               rel="noopener noreferrer"
               className={`link-rule group inline-flex items-center gap-1.5 lg:gap-[0.35vw] text-[14.5px] xl:text-[15px] lg:text-[1vw] font-semibold tracking-tight transition-colors duration-200 cursor-pointer ${linkTone}`}
             >
@@ -935,7 +935,7 @@ export function Header() {
             </Link>
 
             <a
-              href="#"
+              href="https://asir-containers-idc-2.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
               tabIndex={open ? 0 : -1}

@@ -1,661 +1,538 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { gsap, useGSAP, reduceMotion } from "@/lib/animations";
+import { ArrowDown } from "lucide-react";
+import { gsap, ScrollTrigger, useGSAP, reduceMotion } from "@/lib/animations";
 
-interface SvgGradientStop {
-  offset: string;
-  color: string;
-  opacity: number;
-}
-
-interface BannerSlide {
+interface HeroSectionSlide {
   id: string;
-  backgroundImage: string;
-  productImage: string;
-  productAlt: string;
-  productClassName?: string;
+  index: string;
+  label: string;
+  /** Folder containing frame_00001.webp ... frame_NNNNN.webp */
+  frameBasePath: string;
+  frameCount: number;
+  /** Shift frame upward (with gentle zoom) to raise the subject in view */
+  liftImage?: boolean;
   eyebrow: string;
   eyebrowHighlight: string;
   highlightClass: string;
+  accentColor: string;
   titleLines: string[];
   description: string;
   ctaText: string;
   ctaLink: string;
-  svgGradient: {
-    id: string;
-    stops: SvgGradientStop[];
-  };
 }
 
-const bannerSlides: BannerSlide[] = [
+const HERO_SLIDES: HeroSectionSlide[] = [
   {
     id: "paints-coatings",
-    backgroundImage: "/images/hero/hero-background-1.webp",
-    productImage: "/images/hero/hero-container-paint.webp",
-    productAlt: "ASIR White Polypropylene Paint & Coatings Containers Lineup",
-    productClassName: "",
+    index: "01",
+    label: "Paint",
+    frameBasePath: "/video-frames/paint/webp_frames",
+    frameCount: 192,
+    liftImage: true,
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
-    highlightClass: "text-[#f59e0b]", // Amber / Warm Gold
-    titleLines: [
-      "Premium",
-      "Packaging",
-      "for Paints &",
-      "Coatings",
-    ],
+    highlightClass: "text-[#f59e0b]",
+    accentColor: "#f59e0b",
+    titleLines: ["Premium", "Packaging", "for Paints &", "Coatings"],
     description:
       "Durable, spill-resistant, and high-impact white polypropylene pails engineered for decorative emulsions, primers, and industrial coatings.",
-    ctaText: "Explore More....",
+    ctaText: "Explore More",
     ctaLink: "/products?application=paint",
-    svgGradient: {
-      id: "grad-paint",
-      stops: [
-        { offset: "0%", color: "#061324", opacity: 0.98 },
-        { offset: "70%", color: "#0b2038", opacity: 0.95 },
-        { offset: "100%", color: "#112e4f", opacity: 0.92 },
-      ],
-    },
-  },
-  {
-    id: "agro-chemicals",
-    backgroundImage: "/images/hero/hero-background-2.webp",
-    productImage: "/images/hero/hero-container-agro.webp",
-    productAlt: "ASIR Heavy-Duty Agro & Chemical Containers Lineup",
-    productClassName: "scale-[0.9] lg:scale-[0.88] origin-bottom",
-    eyebrow: "Your Trusted Partner for",
-    eyebrowHighlight: "Quality Container Solutions",
-    highlightClass: "text-[#4ade80]", // Fresh Agro Green
-    titleLines: [
-      "Heavy-Duty",
-      "Packaging",
-      "for Agro &",
-      "Chemicals",
-    ],
-    description:
-      "Chemically-resistant, virgin-grade containers built to safely store and transport fertilizers, crop protection liquids, and micronutrients.",
-    ctaText: "Explore More....",
-    ctaLink: "/products?application=agro",
-    svgGradient: {
-      id: "grad-agro",
-      stops: [
-        { offset: "0%", color: "#04160f", opacity: 0.98 },
-        { offset: "70%", color: "#08251a", opacity: 0.95 },
-        { offset: "100%", color: "#0e3827", opacity: 0.92 },
-      ],
-    },
   },
   {
     id: "food-grade",
-    backgroundImage: "/images/hero/hero-background-3.webp",
-    productImage: "/images/hero/hero-container-food.webp",
-    productAlt: "ASIR Hygienic Certified Food-Grade Containers Lineup",
-    productClassName: "scale-[0.94] lg:scale-[0.95] origin-bottom lg:-translate-x-[2%]",
+    index: "02",
+    label: "Food",
+    frameBasePath: "/video-frames/food/webp_frames",
+    frameCount: 192,
+    liftImage: true,
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
-    highlightClass: "text-[#fbbf24]", // Golden Amber
-    titleLines: [
-      "Hygienic &",
-      "Certified",
-      "Food-Grade",
-      "Packaging",
-    ],
+    highlightClass: "text-[#fbbf24]",
+    accentColor: "#fbbf24",
+    titleLines: ["Hygienic &", "Certified", "Food-Grade", "Packaging"],
     description:
       "100% virgin, non-toxic, and airtight containers designed to preserve freshness for dairy, edible oils, honey, confectionery, and bulk ingredients.",
-    ctaText: "Explore More....",
+    ctaText: "Explore More",
     ctaLink: "/products?application=food",
-    svgGradient: {
-      id: "grad-food",
-      stops: [
-        { offset: "0%", color: "#180e07", opacity: 0.98 },
-        { offset: "70%", color: "#28180c", opacity: 0.95 },
-        { offset: "100%", color: "#3a2312", opacity: 0.92 },
-      ],
-    },
+  },
+  {
+    id: "agro-chemicals",
+    index: "03",
+    label: "Agro",
+    frameBasePath: "/video-frames/agro/webp_frames",
+    frameCount: 147,
+    eyebrow: "Your Trusted Partner for",
+    eyebrowHighlight: "Quality Container Solutions",
+    highlightClass: "text-[#4ade80]",
+    accentColor: "#4ade80",
+    titleLines: ["Heavy-Duty", "Packaging", "for Agro &", "Chemicals"],
+    description:
+      "Chemically-resistant, virgin-grade containers built to safely store and transport fertilizers, crop protection liquids, and micronutrients.",
+    ctaText: "Explore More",
+    ctaLink: "/products?application=agro",
   },
   {
     id: "lubricants",
-    backgroundImage: "/images/hero/hero-background-4.webp",
-    productImage: "/images/hero/hero-container-lube.webp",
-    productAlt: "ASIR Industrial Lubricants & Oils Containers Lineup",
-    productClassName: "",
+    index: "04",
+    label: "Lube",
+    frameBasePath: "/video-frames/lube/webp_frames",
+    frameCount: 240,
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
-    highlightClass: "text-[#38bdf8]", // Petroleum Cyan
-    titleLines: [
-      "Industrial-Grade",
-      "Packaging",
-      "for Oils &",
-      "Lubricants",
-    ],
+    highlightClass: "text-[#38bdf8]",
+    accentColor: "#38bdf8",
+    titleLines: ["Industrial-Grade", "Packaging", "for Oils &", "Lubricants"],
     description:
       "High-durability, drop-tested pails engineered for automotive greases, gear oils, engine lubricants, and heavy-duty industrial fluids.",
-    ctaText: "Explore More....",
+    ctaText: "Explore More",
     ctaLink: "/products?application=lube",
-    svgGradient: {
-      id: "grad-lube",
-      stops: [
-        { offset: "0%", color: "#08121a", opacity: 0.98 },
-        { offset: "70%", color: "#0e1f2b", opacity: 0.95 },
-        { offset: "100%", color: "#162e40", opacity: 0.92 },
-      ],
-    },
   },
 ];
 
+const SLIDE_COUNT = HERO_SLIDES.length;
+
+function getFrameUrl(basePath: string, index: number): string {
+  const frameNum = String(index + 1).padStart(5, "0");
+  return `${basePath}/frame_${frameNum}.webp`;
+}
+
 export function HeroBannerSlider() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const rootRef = useRef<HTMLElement | null>(null);
-  const textContainerRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const textSlideRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const bgRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const svgRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const productRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const prevIndexRef = useRef<number>(0);
-  const isFirstRender = useRef<boolean>(true);
+  const progressBarRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const scrollCueRef = useRef<HTMLDivElement | null>(null);
 
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const lastNavTimeRef = useRef<number>(0);
+  // Deduplicated frame cache keyed by frameBasePath (so reused agro/lube only loads once)
+  const cacheRef = useRef<Map<string, (HTMLImageElement | null)[]>>(new Map());
+  const activeIndexRef = useRef<number>(0);
+  const lastDrawKeyRef = useRef<string>("");
+  const currentProgressRef = useRef<number>(0);
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
+  const rafIdRef = useRef<number | null>(null);
 
-  const total = bannerSlides.length;
-  const currentSlide = bannerSlides[currentIndex];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [firstFrameReady, setFirstFrameReady] = useState(false);
 
-  const nextSlide = useCallback(() => {
-    const now = Date.now();
-    if (now - lastNavTimeRef.current < 550) return;
-    lastNavTimeRef.current = now;
-    setCurrentIndex((prev) => (prev + 1) % total);
-  }, [total]);
+  const ensureCacheArray = useCallback((basePath: string, count: number) => {
+    let arr = cacheRef.current.get(basePath);
+    if (!arr) {
+      arr = new Array<HTMLImageElement | null>(count).fill(null);
+      cacheRef.current.set(basePath, arr);
+    }
+    return arr;
+  }, []);
 
-  const prevSlide = useCallback(() => {
-    const now = Date.now();
-    if (now - lastNavTimeRef.current < 550) return;
-    lastNavTimeRef.current = now;
-    setCurrentIndex((prev) => (prev - 1 + total) % total);
-  }, [total]);
+  const drawFrame = useCallback(
+    (slideIdx: number, frameIdx: number, force = false) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) return;
 
-  // GSAP Smooth Transitions for Backgrounds, SVG Backdrops, Line-by-Line Typography, and Container Clusters
+      const slide = HERO_SLIDES[slideIdx];
+      if (!slide) return;
+
+      const clampedIdx = Math.max(0, Math.min(slide.frameCount - 1, frameIdx));
+      const drawKey = `${slide.frameBasePath}:${clampedIdx}`;
+      if (!force && drawKey === lastDrawKeyRef.current) return;
+
+      const images = cacheRef.current.get(slide.frameBasePath);
+      if (!images) return;
+
+      // Pick exact frame or fallback to nearest loaded frame
+      let img = images[clampedIdx];
+      let usedExact = Boolean(img && img.complete && img.naturalWidth > 0);
+      if (!usedExact) {
+        for (let i = clampedIdx - 1; i >= 0; i--) {
+          const candidate = images[i];
+          if (candidate && candidate.complete && candidate.naturalWidth > 0) {
+            img = candidate;
+            break;
+          }
+        }
+        if (!img || !img.complete || img.naturalWidth === 0) {
+          for (let i = clampedIdx + 1; i < slide.frameCount; i++) {
+            const candidate = images[i];
+            if (candidate && candidate.complete && candidate.naturalWidth > 0) {
+              img = candidate;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+
+      const baseScale = Math.max(cw / iw, ch / ih);
+      const scale = slide.liftImage ? baseScale * 1.08 : baseScale;
+      const dw = Math.round(iw * scale);
+      const dh = Math.round(ih * scale);
+      const dx = Math.round((cw - dw) / 2);
+      const dy = Math.round(slide.liftImage ? ch - dh : (ch - dh) / 2);
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, iw, ih, dx, dy, dw, dh);
+
+      // Only memoize the key when the exact target frame was drawn so fallbacks always upgrade
+      lastDrawKeyRef.current = usedExact ? drawKey : "";
+    },
+    []
+  );
+
+  const renderFromProgress = useCallback(
+    (progress: number, force = false) => {
+      const clamped = Math.max(0, Math.min(1, progress));
+      currentProgressRef.current = clamped;
+
+      const scaled = clamped * SLIDE_COUNT;
+      const slideIdx = Math.min(SLIDE_COUNT - 1, Math.floor(scaled));
+      const localProgress =
+        slideIdx === SLIDE_COUNT - 1 && clamped >= 1 ? 1 : scaled - slideIdx;
+      const slide = HERO_SLIDES[slideIdx];
+      const frameIdx = Math.round(localProgress * (slide.frameCount - 1));
+
+      drawFrame(slideIdx, frameIdx, force);
+
+      // Update slim architectural progress bars directly (zero React re-render overhead)
+      progressBarRefs.current.forEach((bar, idx) => {
+        if (!bar) return;
+        let fill = 0;
+        if (idx < slideIdx) fill = 1;
+        else if (idx === slideIdx) fill = localProgress;
+        bar.style.transform = `scaleX(${fill})`;
+      });
+
+      if (scrollCueRef.current) {
+        scrollCueRef.current.style.opacity = clamped > 0.04 ? "0" : "1";
+      }
+
+      if (slideIdx !== activeIndexRef.current) {
+        activeIndexRef.current = slideIdx;
+        setActiveIndex(slideIdx);
+      }
+    },
+    [drawFrame]
+  );
+
+  // Resize canvas cleanly to match viewport * DPR (capped at 2)
+  const resizeCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    renderFromProgress(currentProgressRef.current, true);
+  }, [renderFromProgress]);
+
+  // Progressive background preloader (deduplicated by frameBasePath)
+  useEffect(() => {
+    let isMounted = true;
+
+    // Collect unique sequences in display order
+    const seen = new Set<string>();
+    const uniqueSequences: { basePath: string; count: number }[] = [];
+    for (const s of HERO_SLIDES) {
+      if (!seen.has(s.frameBasePath)) {
+        seen.add(s.frameBasePath);
+        uniqueSequences.push({ basePath: s.frameBasePath, count: s.frameCount });
+        ensureCacheArray(s.frameBasePath, s.frameCount);
+      }
+    }
+
+    const loadSingle = (basePath: string, index: number): Promise<void> =>
+      new Promise((resolve) => {
+        const arr = cacheRef.current.get(basePath);
+        if (!isMounted || !arr || arr[index]) {
+          resolve();
+          return;
+        }
+        const img = new window.Image();
+        img.src = getFrameUrl(basePath, index);
+        img.onload = () => {
+          if (!isMounted) return;
+          arr[index] = img;
+          resolve();
+        };
+        img.onerror = () => resolve();
+      });
+
+    const run = async () => {
+      // Step A: Load frame 0 of every unique sequence immediately and paint
+      await Promise.all(uniqueSequences.map((seq) => loadSingle(seq.basePath, 0)));
+      if (!isMounted) return;
+      setFirstFrameReady(true);
+      resizeCanvas();
+
+      // Step B: Prioritize first 24 frames of Paint for instant initial scroll responsiveness
+      const firstSeq = uniqueSequences[0];
+      if (firstSeq) {
+        const initialBatch: Promise<void>[] = [];
+        for (let i = 1; i < Math.min(24, firstSeq.count); i++) {
+          initialBatch.push(loadSingle(firstSeq.basePath, i));
+        }
+        await Promise.all(initialBatch);
+        if (!isMounted) return;
+        renderFromProgress(currentProgressRef.current, true);
+      }
+
+      // Build ordered queue: anchor frames (every 4th) first, then remaining frames
+      const queue: { basePath: string; index: number }[] = [];
+      for (const seq of uniqueSequences) {
+        for (let i = 4; i < seq.count; i += 4) {
+          queue.push({ basePath: seq.basePath, index: i });
+        }
+      }
+      for (const seq of uniqueSequences) {
+        for (let i = 1; i < seq.count; i++) {
+          if (i % 4 !== 0) {
+            queue.push({ basePath: seq.basePath, index: i });
+          }
+        }
+      }
+
+      // Controlled concurrency pool (6 at a time) so WebP decoding never stalls scrolling
+      let cursor = 0;
+      const concurrency = 6;
+      const worker = async () => {
+        while (isMounted && cursor < queue.length) {
+          const item = queue[cursor++];
+          const arr = cacheRef.current.get(item.basePath);
+          if (!arr || arr[item.index]) continue;
+          await loadSingle(item.basePath, item.index);
+        }
+      };
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+    };
+
+    run();
+    const onResize = () => {
+      if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = requestAnimationFrame(resizeCanvas);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+
+    return () => {
+      isMounted = false;
+      window.removeEventListener("resize", onResize);
+      if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+    };
+  }, [ensureCacheArray, renderFromProgress, resizeCanvas]);
+
+  // Pin hero section & scrub frames with ScrollTrigger
   useGSAP(
     () => {
-      if (!rootRef.current) return;
+      if (!sectionRef.current) return;
 
       if (reduceMotion()) {
-        bgRefs.current.forEach((bg, idx) => {
-          if (bg) {
-            bg.style.opacity = idx === currentIndex ? "1" : "0";
-            bg.style.zIndex = idx === currentIndex ? "2" : "0";
-            bg.style.transform = "none";
-          }
-        });
-        svgRefs.current.forEach((svg, idx) => {
-          if (svg) {
-            svg.style.opacity = idx === currentIndex ? "1" : "0";
-            svg.style.clipPath = "none";
-            svg.style.zIndex = idx === currentIndex ? "2" : "0";
-          }
-        });
-        productRefs.current.forEach((p, idx) => {
-          if (p) {
-            p.style.opacity = idx === currentIndex ? "1" : "0";
-            p.style.zIndex = idx === currentIndex ? "2" : "0";
-            p.style.transform = "none";
-          }
-        });
-        textSlideRefs.current.forEach((t, idx) => {
-          if (t) {
-            t.style.opacity = idx === currentIndex ? "1" : "0";
-            t.style.transform = "none";
-            const lines = t.querySelectorAll(".hero-line");
-            lines.forEach((l) => {
-              (l as HTMLElement).style.transform = "none";
-              (l as HTMLElement).style.opacity = "1";
-            });
-          }
+        renderFromProgress(0, true);
+        return;
+      }
+
+      const st = ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.6,
+        onUpdate: (self) => {
+          renderFromProgress(self.progress);
+        },
+      });
+
+      scrollTriggerRef.current = st;
+
+      return () => {
+        st.kill();
+        scrollTriggerRef.current = null;
+      };
+    },
+    { scope: sectionRef, dependencies: [renderFromProgress] }
+  );
+
+  // Masked line-by-line typography reveal when active section changes
+  useGSAP(
+    () => {
+      if (reduceMotion()) {
+        textSlideRefs.current.forEach((el, idx) => {
+          if (!el) return;
+          gsap.set(el, {
+            opacity: idx === activeIndex ? 1 : 0,
+            zIndex: idx === activeIndex ? 10 : 0,
+          });
+          el.querySelectorAll(".hero-line").forEach((line) => {
+            gsap.set(line, { y: "0%", opacity: 1 });
+          });
         });
         return;
       }
 
-      const prevIdx = prevIndexRef.current;
-      const isInitial = isFirstRender.current;
-      isFirstRender.current = false;
+      textSlideRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const lines = el.querySelectorAll(".hero-line");
+        gsap.killTweensOf(lines);
+        gsap.killTweensOf(el);
 
-      // 1. Initial State on First Mount
-      if (isInitial) {
-        bgRefs.current.forEach((bg, idx) => {
-          if (!bg) return;
-          gsap.set(bg, { opacity: idx === currentIndex ? 1 : 0, scale: 1, zIndex: idx === currentIndex ? 2 : 0 });
-        });
-        svgRefs.current.forEach((svg, idx) => {
-          if (!svg) return;
-          gsap.set(svg, {
-            opacity: idx === currentIndex ? 1 : 0,
-            clipPath: "inset(0% 0% 0% 0%)",
-            zIndex: idx === currentIndex ? 2 : 0,
-          });
-        });
-        productRefs.current.forEach((p, idx) => {
-          if (!p) return;
-          gsap.set(p, { opacity: idx === currentIndex ? 1 : 0, x: 0, scale: 1, zIndex: idx === currentIndex ? 2 : 0 });
-        });
-        textSlideRefs.current.forEach((t, idx) => {
-          if (!t) return;
-          gsap.set(t, {
-            opacity: idx === currentIndex ? 1 : 0,
-            zIndex: idx === currentIndex ? 2 : 0,
-          });
-        });
-
-        // Stagger in initial lines on mount
-        const initialActiveSlide = textSlideRefs.current[currentIndex];
-        if (initialActiveSlide) {
-          const lines = initialActiveSlide.querySelectorAll(".hero-line");
+        if (idx === activeIndex) {
+          gsap.set(el, { opacity: 1, zIndex: 10 });
           gsap.fromTo(
             lines,
-            { y: "115%", opacity: 0 },
+            { y: "120%", opacity: 0 },
             {
               y: "0%",
               opacity: 1,
               duration: 0.8,
-              stagger: 0.08,
-              ease: "power3.out",
-              delay: 0.15,
+              stagger: 0.085,
+              delay: 0.14,
+              ease: "expo.out",
               clearProps: "transform",
             }
           );
-        }
-      } else {
-        const outgoingBg = bgRefs.current[prevIdx];
-        const incomingBg = bgRefs.current[currentIndex];
-        const outgoingSvg = svgRefs.current[prevIdx];
-        const incomingSvg = svgRefs.current[currentIndex];
-        const outgoingProduct = productRefs.current[prevIdx];
-        const incomingProduct = productRefs.current[currentIndex];
-        const outgoingText = textSlideRefs.current[prevIdx];
-        const incomingText = textSlideRefs.current[currentIndex];
-
-        // 1. Background scene transition (crossfade with subtle camera settle)
-        if (outgoingBg && prevIdx !== currentIndex) {
-          gsap.killTweensOf(outgoingBg);
-          gsap.set(outgoingBg, { zIndex: 1 });
-          gsap.to(outgoingBg, {
-            opacity: 0,
-            scale: 1.04,
-            duration: 0.95,
-            ease: "power2.inOut",
-            onComplete: () => {
-              gsap.set(outgoingBg, { zIndex: 0, scale: 1 });
-            },
-          });
-        }
-
-        if (incomingBg) {
-          gsap.killTweensOf(incomingBg);
-          gsap.set(incomingBg, { zIndex: 2 });
-          gsap.fromTo(
-            incomingBg,
-            { opacity: 0, scale: 1.08 },
-            {
-              opacity: 1,
-              scale: 1,
-              duration: 1.1,
-              ease: "power2.out",
-            }
-          );
-        }
-
-        // 2. SVG Backdrop top-to-bottom reveal animation
-        if (outgoingSvg && prevIdx !== currentIndex) {
-          gsap.killTweensOf(outgoingSvg);
-          gsap.set(outgoingSvg, { zIndex: 1, opacity: 1, clipPath: "inset(0% 0% 0% 0%)" });
-        }
-
-        if (incomingSvg) {
-          gsap.killTweensOf(incomingSvg);
-          gsap.set(incomingSvg, { zIndex: 2, opacity: 1 });
-          gsap.fromTo(
-            incomingSvg,
-            { clipPath: "inset(0% 0% 100% 0%)" },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
-              duration: 0.85,
-              ease: "power3.inOut",
-              onComplete: () => {
-                if (outgoingSvg && prevIdx !== currentIndex) {
-                  gsap.set(outgoingSvg, { zIndex: 0, opacity: 0 });
-                }
-              },
-            }
-          );
-        }
-
-        // 3. Foreground Container Cluster Image transition
-        if (outgoingProduct && prevIdx !== currentIndex) {
-          gsap.killTweensOf(outgoingProduct);
-          gsap.set(outgoingProduct, { zIndex: 1 });
-          gsap.to(outgoingProduct, {
-            opacity: 0,
-            x: -35,
-            scale: 0.94,
-            duration: 0.65,
-            ease: "power2.in",
-            onComplete: () => {
-              gsap.set(outgoingProduct, { zIndex: 0, x: 0, scale: 1 });
-            },
-          });
-        }
-
-        if (incomingProduct) {
-          gsap.killTweensOf(incomingProduct);
-          gsap.set(incomingProduct, { zIndex: 2 });
-          gsap.fromTo(
-            incomingProduct,
-            { opacity: 0, x: 45, scale: 0.94 },
-            {
-              opacity: 1,
-              x: 0,
-              scale: 1,
-              duration: 0.9,
-              ease: "power3.out",
-              clearProps: "transform",
-            }
-          );
-        }
-
-        // 4. Line-by-Line Up Reveal Animation (Independent, un-grouped lines)
-        if (outgoingText && prevIdx !== currentIndex) {
-          const outgoingLines = outgoingText.querySelectorAll(".hero-line");
-          gsap.killTweensOf(outgoingLines);
-          gsap.killTweensOf(outgoingText);
-          gsap.set(outgoingText, { zIndex: 1 });
-
-          // Animate outgoing lines upward and fade
-          gsap.to(outgoingLines, {
+        } else {
+          gsap.to(lines, {
             y: "-110%",
             opacity: 0,
-            duration: 0.35,
-            stagger: 0.03,
+            duration: 0.24,
+            stagger: 0.02,
             ease: "power2.in",
-            onComplete: () => {
-              gsap.set(outgoingText, { opacity: 0, zIndex: 0 });
-            },
+          });
+          gsap.to(el, {
+            opacity: 0,
+            zIndex: 0,
+            duration: 0.24,
+            ease: "power2.in",
           });
         }
-
-        if (incomingText) {
-          const incomingLines = incomingText.querySelectorAll(".hero-line");
-          gsap.killTweensOf(incomingLines);
-          gsap.killTweensOf(incomingText);
-          gsap.set(incomingText, { opacity: 1, zIndex: 10 });
-
-          // Masked line-by-line reveal from below
-          gsap.fromTo(
-            incomingLines,
-            { y: "115%", opacity: 0 },
-            {
-              y: "0%",
-              opacity: 1,
-              duration: 0.75,
-              stagger: 0.075,
-              ease: "power3.out",
-              delay: 0.12,
-              clearProps: "transform",
-            }
-          );
-        }
-
-        // Inactive elements safety cleanup
-        bgRefs.current.forEach((bg, idx) => {
-          if (!bg || idx === currentIndex || idx === prevIdx) return;
-          gsap.set(bg, { opacity: 0, zIndex: 0 });
-        });
-        svgRefs.current.forEach((svg, idx) => {
-          if (!svg || idx === currentIndex || idx === prevIdx) return;
-          gsap.set(svg, { opacity: 0, zIndex: 0 });
-        });
-        productRefs.current.forEach((p, idx) => {
-          if (!p || idx === currentIndex || idx === prevIdx) return;
-          gsap.set(p, { opacity: 0, zIndex: 0 });
-        });
-        textSlideRefs.current.forEach((t, idx) => {
-          if (!t || idx === currentIndex || idx === prevIdx) return;
-          gsap.set(t, { opacity: 0, zIndex: 0 });
-        });
-      }
-
-      prevIndexRef.current = currentIndex;
+      });
     },
-    { dependencies: [currentIndex], scope: rootRef }
+    { scope: sectionRef, dependencies: [activeIndex] }
   );
 
-  // Auto-play timer (every 5.5 seconds), resets on manual navigation
-  useEffect(() => {
-    if (isPaused) return;
-    timerRef.current = setInterval(() => {
-      nextSlide();
-    }, 5500);
-
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [isPaused, nextSlide, currentIndex]);
-
-  // Pause autoplay when browser tab is hidden, resume when active
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (document.hidden) {
-        if (timerRef.current) clearInterval(timerRef.current);
-      } else if (!isPaused) {
-        timerRef.current = setInterval(() => {
-          nextSlide();
-        }, 5500);
-      }
-    };
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, [isPaused, nextSlide]);
-
-  // Keyboard navigation (ArrowLeft / ArrowRight)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat) return;
-      if (e.key === "ArrowLeft") prevSlide();
-      if (e.key === "ArrowRight") nextSlide();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [nextSlide, prevSlide]);
-
-  // Touch swipe support for mobile
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
+  const jumpToSlide = (idx: number) => {
+    const st = scrollTriggerRef.current;
+    if (!st) return;
+    const targetProgress = (idx + 0.02) / SLIDE_COUNT;
+    const targetY = st.start + (st.end - st.start) * targetProgress;
+    window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null || touchStartY.current === null) return;
-    const diffX = touchStartX.current - e.changedTouches[0].clientX;
-    const diffY = touchStartY.current - e.changedTouches[0].clientY;
-
-    if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY) * 1.5) {
-      if (diffX > 0) nextSlide();
-      else prevSlide();
-    }
-    touchStartX.current = null;
-    touchStartY.current = null;
-  };
+  const currentSlide = HERO_SLIDES[activeIndex];
+  const isRightAligned = activeIndex % 2 === 1;
 
   return (
     <section
-      ref={rootRef}
+      ref={sectionRef}
       aria-label="Featured Industrial Container Solutions"
-      className="relative w-full bg-[#0a1422] pt-[74px] sm:pt-[80px] overflow-hidden select-none"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
+      className="relative w-full h-[680vh] bg-[#060d18] select-none"
     >
-      {/* 
-        Responsive Aspect Frame:
-        - Mobile & Tablet: flexible column stack (top text, bottom container images)
-        - Desktop (>= 1024px): side-by-side overlay matching graphic ratio with vw units
-      */}
-      <div className="relative w-full min-h-[640px] sm:min-h-[700px] md:min-h-[780px] lg:min-h-0 lg:aspect-[7680/3400] overflow-hidden flex flex-col justify-between lg:block">
-        
-        {/* ===================================================================
-            LAYER 1: Crossfading Background Scenes (Images 1 to 4)
-            =================================================================== */}
-        <div className="absolute inset-0 z-0">
-          {bannerSlides.map((slide, idx) => (
-            <div
-              key={slide.id}
-              ref={(el) => {
-                bgRefs.current[idx] = el;
-              }}
-              className="absolute inset-0 h-full w-full will-change-[opacity,transform]"
-              style={{
-                opacity: idx === 0 ? 1 : 0,
-                zIndex: idx === 0 ? 2 : 0,
-              }}
-            >
-              <Image
-                src={slide.backgroundImage}
-                alt=""
-                fill
-                priority={idx === 0}
-                quality={90}
-                sizes="100vw"
-                className="object-cover object-[70%_center] lg:object-center pointer-events-none select-none"
-              />
-            </div>
-          ))}
-        </div>
+      <div className="sticky top-0 w-full h-screen min-h-[620px] overflow-hidden bg-[#060d18]">
+      {/* Full-bleed Canvas for On-Scroll Video Frame Scrubbing */}
+      <canvas
+        ref={canvasRef}
+        className={`absolute inset-0 w-full h-full block [transform:translate3d(0,0,0)] will-change-transform transition-opacity duration-500 ${
+          firstFrameReady ? "opacity-100" : "opacity-0"
+        }`}
+      />
 
-        {/* ===================================================================
-            LAYER 2: One-Layer SVG Angled Backdrop for Text
-            - 4 distinct color gradients matched to each industry/background image
-            - Red-marked angled shape from user specification
-            =================================================================== */}
-        <div className="absolute inset-0 z-[6] pointer-events-none select-none">
-          {bannerSlides.map((slide, idx) => (
-            <div
-              key={`svg-bg-${slide.id}`}
-              ref={(el) => {
-                svgRefs.current[idx] = el;
-              }}
-              className="absolute inset-0 h-full w-full will-change-[clip-path,opacity]"
-              style={{
-                opacity: idx === 0 ? 1 : 0,
-                zIndex: idx === 0 ? 2 : 0,
-                clipPath: "inset(0% 0% 0% 0%)",
-              }}
-            >
-              <svg
-                className="w-full h-full"
-                viewBox="0 0 1440 900"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id={`hero-svg-grad-${slide.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                    {slide.svgGradient.stops.map((stop, sIdx) => (
-                      <stop
-                        key={sIdx}
-                        offset={stop.offset}
-                        stopColor={stop.color}
-                        stopOpacity={stop.opacity}
-                      />
-                    ))}
-                  </linearGradient>
-                </defs>
-
-                {/* Desktop Sharp Angled Cut Path (>= 1024px) - No curved corners */}
-                <path
-                  className="hidden lg:block"
-                  d="M 0,0 L 560,0 L 710,900 L 0,900 Z"
-                  fill={`url(#hero-svg-grad-${slide.id})`}
-                />
-
-                {/* Mobile / Tablet Sharp Angled Path (< 1024px) - No curved corners */}
-                <path
-                  className="block lg:hidden"
-                  d="M 0,0 L 1440,0 L 1440,580 L 0,720 Z"
-                  fill={`url(#hero-svg-grad-${slide.id})`}
-                />
-              </svg>
-            </div>
-          ))}
-        </div>
-
-        {/* Mobile/Tablet subtle bottom shadow for container grounding */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 z-[7] bg-gradient-to-t from-[#0a1422] to-transparent lg:hidden"
+      {/* Fallback initial frame image for instant first paint before canvas hydrates */}
+      {!firstFrameReady && (
+        <img
+          src={getFrameUrl(HERO_SLIDES[0].frameBasePath, 0)}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         />
+      )}
 
-        {/* ===================================================================
-            LAYER 3: Typography & Actions (Desktop vw values only)
-            =================================================================== */}
+      {/* Atmospheric gradient scrim — flips left/right smoothly with active slide */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 bg-gradient-to-r from-[#060d18]/90 via-[#060d18]/50 to-transparent lg:from-[#060d18]/85 lg:via-[#060d18]/35 lg:to-transparent ${
+          isRightAligned ? "opacity-0" : "opacity-100"
+        }`}
+      />
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 bg-gradient-to-l from-[#060d18]/90 via-[#060d18]/50 to-transparent lg:from-[#060d18]/85 lg:via-[#060d18]/35 lg:to-transparent ${
+          isRightAligned ? "opacity-100" : "opacity-0"
+        }`}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#060d18]/85 via-[#060d18]/30 to-transparent"
+      />
+
+      {/* Foreground Content */}
+      <div className="relative z-10 h-full w-full flex flex-col justify-between pt-[96px] sm:pt-[110px] pb-8 sm:pb-10 px-5 sm:px-8 lg:px-[4vw]">
+        {/* Main Typography Stack (Alternates Left / Right: 1=L, 2=R, 3=L, 4=R) */}
         <div
-          ref={textContainerRef}
-          className="relative z-20 w-full pt-4 sm:pt-6 md:pt-8 px-4 sm:px-8 md:px-10 lg:p-0 
-                     lg:absolute lg:left-[3.5vw] lg:top-1/2 lg:-translate-y-1/2 
-                     max-w-[620px] sm:max-w-[700px] md:max-w-[760px] lg:max-w-none lg:w-[46vw]"
+          className={`my-auto max-w-[560px] lg:max-w-[38vw] transition-all duration-500 ${
+            isRightAligned ? "ml-auto text-right" : "mr-auto text-left"
+          }`}
         >
-          {/* Slides Content Stack with line-by-line masked reveals */}
-          <div className="relative min-h-[250px] sm:min-h-[290px] md:min-h-[320px] lg:min-h-[19vw]">
-            {bannerSlides.map((slide, idx) => {
-              const isActive = idx === currentIndex;
+          <div className="relative min-h-[260px] sm:min-h-[300px] lg:min-h-[19vw]">
+            {HERO_SLIDES.map((slide, idx) => {
+              const isActive = idx === activeIndex;
+              const slideRight = idx % 2 === 1;
               return (
                 <div
                   key={slide.id}
                   ref={(el) => {
                     textSlideRefs.current[idx] = el;
                   }}
-                  className={`transition-opacity ${
-                    isActive ? "relative z-10 pointer-events-auto" : "absolute inset-0 z-0 pointer-events-none"
+                  className={`${
+                    isActive
+                      ? "relative z-10 pointer-events-auto"
+                      : "absolute inset-0 z-0 pointer-events-none"
                   }`}
-                  style={{
-                    opacity: idx === 0 ? 1 : 0,
-                  }}
+                  style={{ opacity: idx === 0 ? 1 : 0 }}
                 >
-                  {/* 1. Eyebrow: Wrapped in overflow-hidden for line-by-line reveal */}
+                  {/* Eyebrow */}
                   <div className="overflow-hidden py-1 -my-1">
-                    <div className="hero-line flex items-center gap-1.5 flex-wrap">
-                      <span className="font-sans text-[12px] sm:text-[13px] md:text-[14px] lg:text-[0.95vw] font-semibold text-white/90 tracking-normal drop-shadow-xs">
+                    <div
+                      className={`hero-line flex items-center gap-1.5 flex-wrap ${
+                        slideRight ? "justify-end" : "justify-start"
+                      }`}
+                    >
+                      <span className="font-sans text-[12px] sm:text-[13px] lg:text-[0.95vw] font-semibold text-white/90">
                         {slide.eyebrow}
                       </span>
                       <span
-                        className={`font-sans text-[12px] sm:text-[13px] md:text-[14px] lg:text-[0.95vw] font-bold tracking-normal drop-shadow-xs ${slide.highlightClass}`}
+                        className={`font-sans text-[12px] sm:text-[13px] lg:text-[0.95vw] font-bold ${slide.highlightClass}`}
                       >
                         {slide.eyebrowHighlight}
                       </span>
                     </div>
                   </div>
 
-                  {/* 2. Main Heading: High-Impact Line-by-Line Reveal with full glyph visibility */}
-                  <h1
-                    className="mt-2.5 sm:mt-3 lg:mt-[0.8vw] font-display font-bold tracking-tight text-white leading-[1.18] sm:leading-[1.16] lg:leading-[1.15]
-                               text-[2.2rem] sm:text-[2.75rem] md:text-[3.2rem] lg:text-[3.6vw] xl:text-[3.85vw] drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)] max-w-[340px] sm:max-w-[420px] lg:max-w-[32vw]"
-                  >
+                  {/* Main Heading */}
+                  <h1 className="mt-2.5 sm:mt-3 lg:mt-[0.8vw] font-display font-bold tracking-tight text-white leading-[1.12] text-[2.3rem] sm:text-[2.9rem] md:text-[3.3rem] lg:text-[3.6vw] xl:text-[3.9vw] drop-shadow-[0_2px_16px_rgba(0,0,0,0.5)]">
                     {slide.titleLines.map((line, lIdx) => (
-                      <div key={lIdx} className="overflow-hidden py-[0.14em] -my-[0.14em]">
-                        <span className="hero-line block whitespace-nowrap">
-                          {line}
-                        </span>
+                      <div key={lIdx} className="overflow-hidden py-[0.12em] -my-[0.12em]">
+                        <span className="hero-line block">{line}</span>
                       </div>
                     ))}
                   </h1>
 
-                  {/* 3. Description Paragraph: Wrapped in overflow-hidden */}
-                  <div className="overflow-hidden mt-3 sm:mt-3.5 lg:mt-[1.1vw] py-1 -my-1">
+                  {/* Description */}
+                  <div className="overflow-hidden mt-3 sm:mt-4 lg:mt-[1.1vw] py-1 -my-1">
                     <p
-                      className="hero-line font-sans text-white/90 font-normal leading-[1.6] 
-                                 text-[13px] sm:text-[14px] md:text-[14.5px] lg:text-[1vw] 
-                                 max-w-[440px] sm:max-w-[500px] lg:max-w-[34vw] drop-shadow-xs"
+                      className={`hero-line font-sans text-white/85 font-normal leading-[1.6] text-[13.5px] sm:text-[14.5px] lg:text-[1vw] max-w-[440px] lg:max-w-[32vw] drop-shadow-xs ${
+                        slideRight ? "ml-auto" : "mr-auto"
+                      }`}
                     >
                       {slide.description}
                     </p>
@@ -665,102 +542,33 @@ export function HeroBannerSlider() {
             })}
           </div>
 
-          {/* 4. Action Button (Row 1) + Arrow Controls (Row 2, placed directly below Explore More button) */}
+          {/* CTA Button */}
           <div
-            className="mt-4 sm:mt-5 md:mt-6 lg:mt-[1.4vw] flex flex-col items-start gap-3 sm:gap-3.5 lg:gap-[0.85vw] relative z-20"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
+            className={`mt-5 sm:mt-6 lg:mt-[1.4vw] relative z-20 flex ${
+              isRightAligned ? "justify-end" : "justify-start"
+            }`}
           >
-            {/* CTA Button */}
             <Link
               href={currentSlide.ctaLink}
-              className="shrink-0 whitespace-nowrap inline-flex h-10 sm:h-11 lg:h-[2.85vw] items-center justify-center rounded-[10px] lg:rounded-[0.6vw] bg-white px-6 sm:px-7 lg:px-[1.8vw] font-sans font-bold text-[13px] sm:text-[14px] lg:text-[1vw] text-[#0b192c] shadow-[0_4px_16px_rgba(0,0,0,0.25)] transition-all duration-300 hover:bg-slate-100 hover:scale-105 active:scale-95 cursor-pointer"
+              className="inline-flex h-11 lg:h-[2.9vw] items-center justify-center rounded-[10px] lg:rounded-[0.55vw] bg-white px-7 lg:px-[1.9vw] font-sans font-bold text-[13.5px] sm:text-[14px] lg:text-[0.98vw] text-[#0b192c] shadow-[0_6px_22px_rgba(0,0,0,0.3)] transition-all duration-300 hover:bg-slate-100 hover:scale-[1.03] active:scale-[0.98]"
               aria-label={`Explore ${currentSlide.titleLines.join(" ")}`}
             >
-              <span>{currentSlide.ctaText}</span>
+              {currentSlide.ctaText}
             </Link>
-
-            {/* Navigation Arrows Row (< and >) placed below Explore More */}
-            <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-[0.75vw]">
-              {/* Prev Slide Arrow (<) */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  prevSlide();
-                }}
-                aria-label="Previous slide"
-                className="shrink-0 group flex h-10 w-10 sm:h-11 sm:w-11 lg:h-[2.85vw] lg:w-[2.85vw] items-center justify-center rounded-full bg-white text-slate-900 shadow-[0_4px_16px_rgba(0,0,0,0.25)] transition-all duration-300 hover:bg-slate-100 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-white border border-white/60 cursor-pointer"
-              >
-                <ChevronLeft
-                  aria-hidden
-                  className="h-4.5 w-4.5 sm:h-5 sm:w-5 lg:h-[1.2vw] lg:w-[1.2vw] stroke-[2.5] transition-transform duration-200 group-hover:-translate-x-0.5"
-                />
-              </button>
-
-              {/* Next Slide Arrow (>) */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  nextSlide();
-                }}
-                aria-label="Next slide"
-                className="shrink-0 group flex h-10 w-10 sm:h-11 sm:w-11 lg:h-[2.85vw] lg:w-[2.85vw] items-center justify-center rounded-full bg-white text-slate-900 shadow-[0_4px_16px_rgba(0,0,0,0.25)] transition-all duration-300 hover:bg-slate-100 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-white border border-white/60 cursor-pointer"
-              >
-                <ChevronRight
-                  aria-hidden
-                  className="h-4.5 w-4.5 sm:h-5 sm:w-5 lg:h-[1.2vw] lg:w-[1.2vw] stroke-[2.5] transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </button>
-            </div>
           </div>
         </div>
 
-        {/* ===================================================================
-            LAYER 4: Foreground Container Cluster Images
-            - Animates on slide change with scale, x-translation, and depth shadow
-            - Desktop vw width & absolute positioning
-            =================================================================== */}
-        <div
-          className="relative z-10 w-full mt-auto pt-4 pb-0 sm:pb-0 px-3 sm:px-6 md:px-8 flex justify-center items-end
-                     lg:pointer-events-none lg:p-0 lg:mt-0 lg:flex-none
-                     lg:absolute 
-                     lg:right-[3.5vw] 
-                     lg:bottom-[clamp(14px,2.2vw,36px)] 
-                     lg:w-[47vw] 
-                     max-w-[400px] sm:max-w-[520px] md:max-w-[640px] lg:max-w-none 
-                     lg:mx-0 mx-auto will-change-transform"
-        >
-          <div className="relative aspect-[1024/684] w-full">
-            {bannerSlides.map((slide, idx) => (
-              <div
-                key={`prod-${slide.id}`}
-                ref={(el) => {
-                  productRefs.current[idx] = el;
-                }}
-                className="absolute inset-0 h-full w-full will-change-[opacity,transform]"
-                style={{
-                  opacity: idx === 0 ? 1 : 0,
-                  zIndex: idx === 0 ? 2 : 0,
-                }}
-              >
-                <Image
-                  src={slide.productImage}
-                  alt={slide.productAlt}
-                  fill
-                  priority={idx === 0}
-                  quality={95}
-                  sizes="(max-width: 640px) 95vw, (max-width: 1024px) 80vw, 47vw"
-                  className={`object-contain object-bottom drop-shadow-[0_16px_36px_rgba(0,0,0,0.45)] select-none pointer-events-none ${slide.productClassName ?? ""}`}
-                />
-              </div>
-            ))}
+        {/* Scroll cue (fades out once user starts scrolling) */}
+        <div className="flex items-center justify-end w-full">
+          <div
+            ref={scrollCueRef}
+            className="hidden sm:flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase text-white/70 transition-opacity duration-300 shrink-0"
+          >
+            <span>Scroll</span>
+            <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden />
           </div>
         </div>
-
+      </div>
       </div>
     </section>
   );
