@@ -65,6 +65,8 @@ export interface Product {
   colorsOverride?: ColorName[];
   image: string;
   imageAlt: string;
+  /** Optional custom 3rd detail shot (stacked pails) for the product page. */
+  stackedImage?: string;
   summary: string;
   context: string;
   featured?: boolean;
@@ -82,6 +84,8 @@ export type Application = {
   longBlurb: string;
   image: string;
   imageAlt: string;
+  /** Optional custom 3rd detail shot (stacked pails) for the product page. */
+  stackedImage?: string;
 };
 
 export const applications: Application[] = [
@@ -169,6 +173,7 @@ export const products: Product[] = [
     material: "Polypropylene (PP)",
     image: "/images/products/product-images/p_2.webp",
     imageAlt: "ASIR 500 ML paint pail container (AC/P/2)",
+    stackedImage: "/images/detail/stacked-pails-p2.webp",
     summary:
       "Compact 500 ml round pail supplied plain (AC/P/2) for paint packing. Brimful volume: 0.764 ltr.",
     context:
@@ -825,6 +830,11 @@ export const lidImageFor = (product: Product): string => {
 
   // Tint lid for product codes ending with "t"
   if (code.endsWith("t")) {
+    return "/images/products/product-images/red.webp";
+  }
+
+  // Round spout lid (e.g. AC/F15s) uses red.webp
+  if (product.lids.includes("Spout lid") || code.endsWith("s")) {
     return "/images/products/product-images/red.webp";
   }
 

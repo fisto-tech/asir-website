@@ -8,11 +8,15 @@ export type ScrollRotatingLidProps = {
   /** Mode: "2-topics" (for Auxiliaries) or "3-topics" (for Production Machineries) */
   mode?: "2-topics" | "3-topics";
   className?: string;
+  imageSrc?: string;
+  imageAlt?: string;
 };
 
 export function ScrollRotatingLid({
   mode = "2-topics",
   className = "",
+  imageSrc = "/images/products/product-images/blue.webp",
+  imageAlt = "ASIR Containers precision moulded blue plastic lid",
 }: ScrollRotatingLidProps) {
   const root = useRef<HTMLDivElement | null>(null);
   const lidPositionRef = useRef<HTMLDivElement | null>(null);
@@ -387,8 +391,8 @@ export function ScrollRotatingLid({
             {/* Pure, Clean High-Resolution Transparent Blue Lid Image */}
             <div className="relative w-full h-full">
               <Image
-                src="/images/blue-lid.webp"
-                alt="ASIR Containers precision moulded blue plastic lid"
+                src={imageSrc}
+                alt={imageAlt}
                 fill
                 sizes="(max-width: 640px) 160px, (max-width: 1024px) 260px, 400px"
                 priority={true}

@@ -38,7 +38,11 @@ export function AuxiliariesSection() {
 
         <div className="shell relative z-10 max-w-[1440px] lg:max-w-[92vw] px-5 sm:px-8 lg:px-[4vw]">
         {/* Interactive Scroll-Rotating Lid: Positioned inside shell, begins at Topic 1, rotates and glides behind alternating image cards */}
-        <ScrollRotatingLid mode="2-topics" />
+        <ScrollRotatingLid
+          mode="2-topics"
+          imageSrc="/images/products/product-images/peacock-lid.webp"
+          imageAlt="ASIR Containers precision moulded peacock blue plastic lid"
+        />
 
         <div className="space-y-12 lg:space-y-[3.5vw]">
           {/* Section Header Area — Incorporates floating container in marked position */}
@@ -49,11 +53,11 @@ export function AuxiliariesSection() {
                 <span className="text-[#0066cc]">Chilling & Thermal Control.</span>
               </h2>
               <p className="mt-3 lg:mt-[0.8vw] text-[14.5px] sm:text-[16px] lg:text-[1.05vw] leading-relaxed text-slate-600">
-                Uninterrupted cycle times and micron-level container dimensions depend on constant process cooling and precision mold thermal regulation.
+                Uninterrupted cycle times and micron-level container dimensions depend on constant process cooling and precision mold thermal regulation. Our closed-loop chilling network keeps temperatures steady around the clock, preventing warping, reducing scrap, and ensuring every pail leaves the press with the same consistent wall thickness and tight lid fit. Built for demanding multi-shift production, it quietly protects both mold life and batch-to-batch quality across every run.
               </p>
             </div>
-            {/* Right column: Floating container in marked position */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end items-center relative z-20">
+            {/* Right column: Floating container shifted slightly left for balanced spacing */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-center lg:-translate-x-10 items-center relative z-20">
               <HeroFloatingContainer />
             </div>
           </div>

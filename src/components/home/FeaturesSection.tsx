@@ -367,8 +367,22 @@ export function FeaturesSection({ index = "02" }: Props) {
   return (
     <section
       ref={containerRef}
-      className="relative bg-white py-8 sm:py-10 md:py-12 lg:py-[2.5vw] border-b border-slate-100"
+      className="relative overflow-hidden bg-gradient-to-b from-[#f4f9ff] via-white to-[#f4f9ff] py-8 sm:py-10 md:py-12 lg:py-[2.5vw] border-b border-slate-100"
     >
+      {/* Decorative rounded ring background accents */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-24 -top-20 h-[420px] w-[420px] lg:h-[32vw] lg:w-[32vw] rounded-full border-[36px] lg:border-[2.6vw] border-[#0066ff]/[0.045]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-24 -bottom-24 h-[460px] w-[460px] lg:h-[36vw] lg:w-[36vw] rounded-full border-[40px] lg:border-[2.8vw] border-[#0066ff]/[0.045]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-12 -top-16 h-[240px] w-[240px] lg:h-[18vw] lg:w-[18vw] rounded-full border-[24px] lg:border-[1.8vw] border-[#024182]/[0.03]"
+      />
+
       <div className="mx-auto w-full max-w-[1380px] lg:max-w-[92vw] px-4 sm:px-8 lg:px-[4vw] relative z-10">
         
         {/* Top Header: "Product" in black text, "Features" in brand blue across 2 lines */}
@@ -377,14 +391,24 @@ export function FeaturesSection({ index = "02" }: Props) {
             <h2 className="text-[2.2rem] sm:text-[3.2rem] lg:text-[3.3vw] font-extrabold tracking-tight leading-[1.06]">
               <span className="text-slate-900">Product</span>
               <br />
-              <span className="text-[#024182]">Features</span>
+              <span className="inline-block ml-6 sm:ml-10 lg:ml-[2.8vw] text-[#024182]">
+                Features
+              </span>
             </h2>
+            <span
+              aria-hidden
+              className="mt-2.5 lg:mt-[0.55vw] ml-6 sm:ml-10 lg:ml-[2.8vw] block h-[3px] lg:h-[0.22vw] w-16 sm:w-20 lg:w-[5.2vw] rounded-full bg-[#024182]"
+            />
           </div>
 
           <div className="feature-header-right sm:text-right max-w-sm lg:max-w-[26vw]">
             <p className="text-slate-600 text-[14px] sm:text-[15.5px] lg:text-[1.05vw] font-medium leading-relaxed">
               Thoughtfully designed for safer, cleaner and more convenient storage.
             </p>
+            <span
+              aria-hidden
+              className="mt-2.5 lg:mt-[0.55vw] block h-[2.5px] lg:h-[0.18vw] w-16 sm:w-20 lg:w-[5vw] sm:ml-auto rounded-full bg-[#024182]/70"
+            />
           </div>
         </div>
 
@@ -473,45 +497,40 @@ export function FeaturesSection({ index = "02" }: Props) {
                   style={{
                     left: item.pos.left,
                     top: item.pos.top,
+                    ["--feat-color" as string]: item.color,
                   }}
-                  className={`feature-node feature-node-${index} absolute ${item.posClass ?? "-translate-y-1/2"} flex ${
-                    isLeft
-                      ? "flex-row-reverse text-right"
-                      : isTop
-                      ? "flex-col-reverse items-center text-center"
-                      : isBottom
-                      ? "flex-col items-center text-center"
-                      : "flex-row text-left items-center"
-                  } ${
-                    isTop || isBottom
-                      ? "gap-1.5 md:gap-2 lg:gap-[0.4vw]"
-                      : "items-center gap-2.5 md:gap-3 lg:gap-[0.75vw]"
-                  } group cursor-default z-20`}
+                  className={`feature-node feature-node-${index} absolute ${item.posClass ?? "-translate-y-1/2"} flex flex-row-reverse items-center text-right gap-2.5 md:gap-3 lg:gap-[0.75vw] group cursor-pointer z-20 transition-transform duration-300 ease-out`}
                 >
                   {/* Outer container to anchor badge */}
                   <div className="relative shrink-0 flex items-center justify-center">
-                    {/* Circular Icon Badge with refined border and soft background color (No shadows) */}
+                    {/* Pulse halo ring on hover */}
+                    <span
+                      aria-hidden
+                      style={{ borderColor: item.color }}
+                      className="pointer-events-none absolute -inset-1.5 rounded-full border opacity-0 scale-90 transition-all duration-300 ease-out group-hover:opacity-45 group-hover:scale-105"
+                    />
+                    {/* Circular Icon Badge with refined border, soft background color & hover lift */}
                     <div
                       style={{
                         borderColor: item.color,
                         backgroundColor: item.bgColor,
                       }}
-                      className={`feature-badge-${index} relative flex h-10 w-10 md:h-11 md:w-11 lg:h-[3.2vw] lg:w-[3.2vw] items-center justify-center rounded-full border-[1.5px] transition-colors duration-200 shrink-0`}
+                      className={`feature-badge-${index} relative flex h-10 w-10 md:h-11 md:w-11 lg:h-[3.2vw] lg:w-[3.2vw] items-center justify-center rounded-full border-[1.5px] transition-all duration-300 ease-out shrink-0 group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-[0_8px_20px_rgba(2,65,130,0.16)]`}
                     >
                       <IconComponent
                         style={{ color: item.color }}
-                        className={`feature-icon-${index} h-5 w-5 md:h-5.5 md:w-5.5 lg:h-[1.6vw] lg:w-[1.6vw]`}
+                        className={`feature-icon-${index} h-5 w-5 md:h-5.5 md:w-5.5 lg:h-[1.6vw] lg:w-[1.6vw] transition-transform duration-300 ease-out group-hover:scale-110`}
                         strokeWidth={2.2}
                       />
                     </div>
                   </div>
 
-                  {/* Title & Subtitle */}
-                  <div className={`feature-text-${index} flex flex-col whitespace-nowrap origin-${isLeft ? "right" : isTop || isBottom ? "center" : "left"}`}>
-                    <span className="text-[11.5px] md:text-[12.5px] lg:text-[0.9vw] font-bold tracking-wide text-slate-900 group-hover:text-ink transition-colors leading-tight uppercase">
+                  {/* Title & Subtitle — always on the left of the icon */}
+                  <div className={`feature-text-${index} flex flex-col whitespace-nowrap origin-right transition-transform duration-300 ease-out group-hover:-translate-x-1`}>
+                    <span className="text-[11.5px] md:text-[12.5px] lg:text-[0.9vw] font-bold tracking-wide text-slate-900 group-hover:text-[var(--feat-color)] transition-colors duration-300 leading-tight uppercase">
                       {item.title}
                     </span>
-                    <span className="text-[9.5px] md:text-[10.5px] lg:text-[0.74vw] font-medium text-slate-500 leading-tight mt-0.5 lg:mt-[0.2vw]">
+                    <span className="text-[9.5px] md:text-[10.5px] lg:text-[0.74vw] font-medium text-slate-500 group-hover:text-slate-700 transition-colors duration-300 leading-tight mt-0.5 lg:mt-[0.2vw]">
                       {item.subtitle}
                     </span>
                   </div>

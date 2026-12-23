@@ -53,6 +53,7 @@ function DropdownProductItem({
   item,
   onNavigate,
   isParentOpen,
+  isActive = false,
 }: {
   item: {
     slug: string;
@@ -62,6 +63,7 @@ function DropdownProductItem({
   };
   onNavigate: (href: string, e?: React.MouseEvent) => void;
   isParentOpen: boolean;
+  isActive?: boolean;
 }) {
   const [loaded, setLoaded] = useState(() => loadedProductImages.has(item.img));
 
@@ -80,11 +82,20 @@ function DropdownProductItem({
     <Link
       href={`/products/${item.slug}`}
       onClick={(e) => onNavigate(`/products/${item.slug}`, e)}
-      className="group relative flex h-[62px] lg:h-[4.2vw] items-center justify-between rounded-2xl lg:rounded-[1vw] border-[1.5px] border-blue-200/90 hover:border-brand bg-white hover:bg-brand px-3 lg:px-[0.8vw] py-2 lg:py-[0.5vw] transition-all duration-300 hover:shadow-md cursor-pointer"
+      aria-current={isActive ? "page" : undefined}
+      className={`group relative flex h-[62px] lg:h-[4.2vw] items-center justify-between rounded-2xl lg:rounded-[1vw] border-[1.5px] px-3 lg:px-[0.8vw] py-2 lg:py-[0.5vw] transition-all duration-300 cursor-pointer ${
+        isActive
+          ? "border-brand bg-brand shadow-md"
+          : "border-blue-200/90 hover:border-brand bg-white hover:bg-brand hover:shadow-md"
+      }`}
     >
       <div className="flex items-center gap-3 lg:gap-[0.7vw] min-w-0 pr-1 flex-1">
-        {/* Small Image Area: logo background (#003b93) -> light blue (#cde2fd) on hover */}
-        <div className="relative flex h-11 w-11 lg:h-[3vw] lg:w-[3vw] shrink-0 items-center justify-center rounded-xl lg:rounded-[0.7vw] bg-[#003b93] group-hover:bg-[#cde2fd] transition-colors duration-300 shadow-2xs overflow-hidden p-1">
+        {/* Small Image Area: logo background (#003b93) -> light blue (#cde2fd) on hover/active */}
+        <div
+          className={`relative flex h-11 w-11 lg:h-[3vw] lg:w-[3vw] shrink-0 items-center justify-center rounded-xl lg:rounded-[0.7vw] transition-colors duration-300 shadow-2xs overflow-hidden p-1 ${
+            isActive ? "bg-[#cde2fd]" : "bg-[#003b93] group-hover:bg-[#cde2fd]"
+          }`}
+        >
           {!loaded && (
             <div
               aria-hidden="true"
@@ -114,10 +125,18 @@ function DropdownProductItem({
           </div>
         ) : (
           <div className="flex flex-col min-w-0 justify-center flex-1 animate-in fade-in duration-200">
-            <span className="text-[12.5px] lg:text-[0.84vw] font-semibold leading-tight text-slate-800 group-hover:text-white transition-colors duration-300 truncate">
+            <span
+              className={`text-[12.5px] lg:text-[0.84vw] font-semibold leading-tight transition-colors duration-300 truncate ${
+                isActive ? "text-white" : "text-slate-800 group-hover:text-white"
+              }`}
+            >
               {item.title}
             </span>
-            <span className="text-[11px] lg:text-[0.72vw] font-normal text-slate-400 group-hover:text-blue-100 transition-colors duration-300 mt-0.5">
+            <span
+              className={`text-[11px] lg:text-[0.72vw] font-normal transition-colors duration-300 mt-0.5 ${
+                isActive ? "text-blue-100" : "text-slate-400 group-hover:text-blue-100"
+              }`}
+            >
               Code : {item.code}
             </span>
           </div>
@@ -125,7 +144,13 @@ function DropdownProductItem({
       </div>
 
       {/* Action Chevron: Always final styled state */}
-      <div className="flex h-7 w-7 lg:h-[1.9vw] lg:w-[1.9vw] shrink-0 items-center justify-center rounded-full border border-brand bg-brand text-white group-hover:bg-white group-hover:border-white group-hover:text-brand transition-all duration-300 group-hover:translate-x-0.5 shadow-2xs">
+      <div
+        className={`flex h-7 w-7 lg:h-[1.9vw] lg:w-[1.9vw] shrink-0 items-center justify-center rounded-full border transition-all duration-300 shadow-2xs ${
+          isActive
+            ? "bg-white border-white text-brand translate-x-0.5"
+            : "border-brand bg-brand text-white group-hover:bg-white group-hover:border-white group-hover:text-brand group-hover:translate-x-0.5"
+        }`}
+      >
         <ChevronRight className="h-3 w-3 lg:h-[0.78vw] lg:w-[0.78vw] stroke-[2.5]" />
       </div>
     </Link>
@@ -695,6 +720,7 @@ export function Header() {
                   item={item}
                   onNavigate={navigateTo}
                   isParentOpen={productsOpen}
+                  isActive={pathname === `/products/${item.slug}`}
                 />
               ))}
             </div>
