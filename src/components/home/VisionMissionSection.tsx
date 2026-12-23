@@ -523,11 +523,11 @@ export function VisionMissionSection({ index = "06" }: Props) {
                 return (
                   <div
                     key={item.title}
-                    className="vm-node absolute left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto w-full flex justify-center"
+                    className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-full flex justify-center"
                     style={{ top: `${yPercent.toFixed(3)}%` }}
                   >
                     <div
-                      className="group relative w-[62%] aspect-square max-w-[260px] max-h-[260px] sm:max-w-[275px] sm:max-h-[275px] rounded-full bg-white shadow-[0_16px_38px_rgba(0,0,0,0.07),0_4px_12px_rgba(0,0,0,0.03)] border border-slate-100 flex flex-col items-center justify-start pt-[25%] pb-2 sm:pb-3 px-3 sm:px-4 text-center transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(0,0,0,0.12)] cursor-default"
+                      className="vm-node pointer-events-auto group relative w-[62%] aspect-square max-w-[260px] max-h-[260px] sm:max-w-[275px] sm:max-h-[275px] rounded-full bg-white shadow-[0_16px_38px_rgba(0,0,0,0.07),0_4px_12px_rgba(0,0,0,0.03)] border border-slate-100 flex flex-col items-center justify-start pt-[25%] pb-2 sm:pb-3 px-3 sm:px-4 text-center transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(0,0,0,0.12)] cursor-default"
                     >
                       <ShieldBadge color={item.color} icon={item.icon} />
 
