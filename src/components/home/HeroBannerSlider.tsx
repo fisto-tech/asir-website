@@ -34,8 +34,8 @@ const HERO_SLIDES: HeroSectionSlide[] = [
     liftImage: true,
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
-    highlightClass: "text-[#f59e0b]",
-    accentColor: "#f59e0b",
+    highlightClass: "text-[#f97316]",
+    accentColor: "#f97316",
     titleLines: ["Premium", "Packaging", "for Paints &", "Coatings"],
     description:
       "Durable, spill-resistant, and high-impact white polypropylene pails engineered for decorative emulsions, primers, and industrial coatings.",
@@ -51,8 +51,8 @@ const HERO_SLIDES: HeroSectionSlide[] = [
     liftImage: true,
     eyebrow: "Your Trusted Partner for",
     eyebrowHighlight: "Quality Container Solutions",
-    highlightClass: "text-[#fbbf24]",
-    accentColor: "#fbbf24",
+    highlightClass: "text-[#facc15]",
+    accentColor: "#facc15",
     titleLines: ["Hygienic &", "Certified", "Food-Grade", "Packaging"],
     description:
       "100% virgin, non-toxic, and airtight containers designed to preserve freshness for dairy, edible oils, honey, confectionery, and bulk ingredients.",
@@ -273,51 +273,89 @@ export function HeroBannerSlider() {
       });
 
     const run = async () => {
+      const emitPreload = (progress: number, ready: boolean) => {
+        if (typeof window === "undefined") return;
+        window.dispatchEvent(
+          new CustomEvent("asir:hero-preload", {
+            detail: { progress: Math.min(100, Math.round(progress)), ready },
+          })
+        );
+      };
+
       // Step A: Load frame 0 of every unique sequence immediately and paint
       await Promise.all(uniqueSequences.map((seq) => loadSingle(seq.basePath, 0)));
       if (!isMounted) return;
       setFirstFrameReady(true);
       resizeCanvas();
+      emitPreload(8, false);
 
-      // Step B: Prioritize first 24 frames of Paint for instant initial scroll responsiveness
+      // Build ordered queue:
+      // 1) Critical frames (first 24 of Paint + every 6th anchor of all 4 sequences) -> drives preloader
+      // 2) Remaining intermediate frames -> loads quietly in background after preloader completes
+      const criticalQueue: { basePath: string; index: number }[] = [];
+      const criticalSet = new Set<string>();
+      const addCritical = (basePath: string, index: number) => {
+        const key = `${basePath}:${index}`;
+        if (index === 0 || criticalSet.has(key)) return;
+        criticalSet.add(key);
+        criticalQueue.push({ basePath, index });
+      };
+
       const firstSeq = uniqueSequences[0];
       if (firstSeq) {
-        const initialBatch: Promise<void>[] = [];
         for (let i = 1; i < Math.min(24, firstSeq.count); i++) {
-          initialBatch.push(loadSingle(firstSeq.basePath, i));
+          addCritical(firstSeq.basePath, i);
         }
-        await Promise.all(initialBatch);
-        if (!isMounted) return;
-        renderFromProgress(currentProgressRef.current, true);
+      }
+      for (const seq of uniqueSequences) {
+        for (let i = 6; i < seq.count; i += 6) {
+          addCritical(seq.basePath, i);
+        }
       }
 
-      // Build ordered queue: anchor frames (every 4th) first, then remaining frames
-      const queue: { basePath: string; index: number }[] = [];
-      for (const seq of uniqueSequences) {
-        for (let i = 4; i < seq.count; i += 4) {
-          queue.push({ basePath: seq.basePath, index: i });
-        }
-      }
+      const bgQueue: { basePath: string; index: number }[] = [];
       for (const seq of uniqueSequences) {
         for (let i = 1; i < seq.count; i++) {
-          if (i % 4 !== 0) {
-            queue.push({ basePath: seq.basePath, index: i });
+          const key = `${seq.basePath}:${i}`;
+          if (!criticalSet.has(key)) {
+            bgQueue.push({ basePath: seq.basePath, index: i });
           }
         }
       }
 
-      // Controlled concurrency pool (6 at a time) so WebP decoding never stalls scrolling
-      let cursor = 0;
-      const concurrency = 6;
-      const worker = async () => {
-        while (isMounted && cursor < queue.length) {
-          const item = queue[cursor++];
+      // Load critical frames with concurrency 8 and report real progress to Preloader
+      let criticalDone = 0;
+      let criticalCursor = 0;
+      const totalCritical = Math.max(1, criticalQueue.length);
+      const criticalWorker = async () => {
+        while (isMounted && criticalCursor < criticalQueue.length) {
+          const item = criticalQueue[criticalCursor++];
+          const arr = cacheRef.current.get(item.basePath);
+          if (!arr || arr[item.index]) {
+            criticalDone++;
+            continue;
+          }
+          await loadSingle(item.basePath, item.index);
+          criticalDone++;
+          emitPreload(8 + (criticalDone / totalCritical) * 92, false);
+        }
+      };
+      await Promise.all(Array.from({ length: 8 }, () => criticalWorker()));
+      if (!isMounted) return;
+      renderFromProgress(currentProgressRef.current, true);
+      emitPreload(100, true);
+
+      // Load remaining intermediate frames quietly in background (concurrency 6)
+      let bgCursor = 0;
+      const bgWorker = async () => {
+        while (isMounted && bgCursor < bgQueue.length) {
+          const item = bgQueue[bgCursor++];
           const arr = cacheRef.current.get(item.basePath);
           if (!arr || arr[item.index]) continue;
           await loadSingle(item.basePath, item.index);
         }
       };
-      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+      await Promise.all(Array.from({ length: 6 }, () => bgWorker()));
     };
 
     run();
@@ -457,6 +495,12 @@ export function HeroBannerSlider() {
         />
       )}
 
+      {/* Mobile/Tablet balanced gradient overlay: keeps text readable while video stays clear */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060d18]/70 via-[#060d18]/30 to-[#060d18]/10 lg:hidden"
+      />
+
       {/* Atmospheric gradient scrim — flips left/right smoothly with active slide */}
       <div
         aria-hidden
@@ -550,7 +594,8 @@ export function HeroBannerSlider() {
           >
             <Link
               href={currentSlide.ctaLink}
-              className="inline-flex h-11 lg:h-[2.9vw] items-center justify-center rounded-[10px] lg:rounded-[0.55vw] bg-white px-7 lg:px-[1.9vw] font-sans font-bold text-[13.5px] sm:text-[14px] lg:text-[0.98vw] text-[#0b192c] shadow-[0_6px_22px_rgba(0,0,0,0.3)] transition-all duration-300 hover:bg-slate-100 hover:scale-[1.03] active:scale-[0.98]"
+              style={{ backgroundColor: currentSlide.accentColor }}
+              className="inline-flex h-11 lg:h-[2.9vw] items-center justify-center rounded-[10px] lg:rounded-[0.55vw] px-7 lg:px-[1.9vw] font-sans font-bold text-[13.5px] sm:text-[14px] lg:text-[0.98vw] text-[#060d18] shadow-[0_6px_22px_rgba(0,0,0,0.3)] transition-[background-color,transform,filter] duration-500 hover:brightness-110 hover:scale-[1.03] active:scale-[0.98]"
               aria-label={`Explore ${currentSlide.titleLines.join(" ")}`}
             >
               {currentSlide.ctaText}

@@ -1,49 +1,105 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 
+interface HeroPreloadDetail {
+  progress: number;
+  ready: boolean;
+}
+
 export function Preloader() {
+  const pathname = usePathname();
   const [complete, setComplete] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    // Only show the preloader on initial page load / session
-    const hasLoaded = sessionStorage.getItem("asir_preloaded");
-    if (hasLoaded) {
+    const isHome = pathname === "/";
+
+    // On inner pages, keep session-only behavior so navigation stays instant
+    if (!isHome && sessionStorage.getItem("asir_preloaded")) {
       setComplete(true);
       return;
     }
 
     const mountId = requestAnimationFrame(() => setMounted(true));
 
-    const start = performance.now();
-    const duration = 1100; // ms
+    let finished = false;
+    let targetProgress = 0;
+    let displayProgress = 0;
     let rafId = 0;
     let exitTimer: ReturnType<typeof setTimeout> | undefined;
     let doneTimer: ReturnType<typeof setTimeout> | undefined;
+    let safetyTimer: ReturnType<typeof setTimeout> | undefined;
 
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      targetProgress = 100;
+      displayProgress = 100;
+      setProgress(100);
+      sessionStorage.setItem("asir_preloaded", "1");
+
+      exitTimer = setTimeout(() => {
+        setExiting(true);
+        doneTimer = setTimeout(() => {
+          setComplete(true);
+        }, 650);
+      }, 240);
+    };
+
+    if (isHome) {
+      // Homepage: track REAL video frame preload progress from HeroBannerSlider
+      const onHeroPreload = (e: Event) => {
+        const detail = (e as CustomEvent<HeroPreloadDetail>).detail;
+        if (!detail) return;
+        targetProgress = Math.max(targetProgress, detail.progress);
+        if (detail.ready) {
+          finish();
+        }
+      };
+
+      window.addEventListener("asir:hero-preload", onHeroPreload);
+
+      // Smoothly interpolate visual bar toward real loaded progress
+      const tick = () => {
+        if (finished) return;
+        displayProgress += (targetProgress - displayProgress) * 0.14;
+        const nextVal = Math.min(99, Math.round(displayProgress));
+        setProgress((prev) => (nextVal > prev ? nextVal : prev));
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+
+      // Safety fallback so a slow network never traps the user
+      safetyTimer = setTimeout(finish, 8000);
+
+      return () => {
+        cancelAnimationFrame(mountId);
+        cancelAnimationFrame(rafId);
+        window.removeEventListener("asir:hero-preload", onHeroPreload);
+        if (exitTimer) clearTimeout(exitTimer);
+        if (doneTimer) clearTimeout(doneTimer);
+        if (safetyTimer) clearTimeout(safetyTimer);
+      };
+    }
+
+    // Non-home pages: quick eased reveal
+    const start = performance.now();
+    const duration = 900;
     const frame = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      // Smooth easeOutCubic progression
       const eased = 1 - Math.pow(1 - t, 3);
       setProgress(Math.round(eased * 100));
-
       if (t < 1) {
         rafId = requestAnimationFrame(frame);
       } else {
-        exitTimer = setTimeout(() => {
-          setExiting(true);
-          doneTimer = setTimeout(() => {
-            setComplete(true);
-            sessionStorage.setItem("asir_preloaded", "1");
-          }, 650);
-        }, 180);
+        finish();
       }
     };
-
     rafId = requestAnimationFrame(frame);
 
     return () => {
@@ -52,7 +108,7 @@ export function Preloader() {
       if (exitTimer) clearTimeout(exitTimer);
       if (doneTimer) clearTimeout(doneTimer);
     };
-  }, []);
+  }, [pathname]);
 
   if (complete) return null;
 
