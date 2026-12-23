@@ -44,16 +44,161 @@ export const reduceMotion = () =>
  * responsive two-way scroll experience.
  *
  * Supported directions & variants via attributes:
- * - `data-reveal-dir="up"` (default): lifts from bottom (y: +36)
- * - `data-reveal-dir="down"`: drops from top (y: -36)
- * - `data-reveal-dir="left"`: slides in from left (x: -45)
- * - `data-reveal-dir="right"`: slides in from right (x: +45)
- * - `data-reveal-dir="scale"`: zooms up from soft scale (scale: 0.92, y: 15)
- * - `data-reveal-dir="scale-rotate"`: slight scale and subtle tilt for cards (scale: 0.94, rotation: -1.5)
- * - `data-reveal-dir="clip-left"`: wipes from left using clip-path
- * - `data-reveal-dir="clip-right"`: wipes from right using clip-path
- * - `data-reveal-delay="0.15"`: custom entry delay
+ * - `data-reveal-dir="up"` : lifts from bottom (y: +40)
+ * - `data-reveal-dir="down"` : drops from top (y: -40)
+ * - `data-reveal-dir="left"` : slides in from left (x: -56)
+ * - `data-reveal-dir="right"` : slides in from right (x: +56)
+ * - `data-reveal-dir="scale"` : zooms up from soft scale (scale: 0.88, y: 18)
+ * - `data-reveal-dir="pop"` : punchy spring pop (scale: 0.72, back.out)
+ * - `data-reveal-dir="scale-rotate"` : scale and subtle tilt for cards (scale: 0.9, rotation: -3)
+ * - `data-reveal-dir="cross-left"` : diagonal cross-in from bottom-left (x: -48, y: 38, rotation: -3)
+ * - `data-reveal-dir="cross-right"` : diagonal cross-in from bottom-right (x: +48, y: 38, rotation: 3)
+ * - `data-reveal-dir="angle-left"` : angled sweep from left (x: -50, skewX: 8, rotation: -2)
+ * - `data-reveal-dir="angle-right"` : angled sweep from right (x: +50, skewX: -8, rotation: 2)
+ * - `data-reveal-dir="flip-x"` : 3D tilt up (rotationX: 28, y: 24, perspective: 900)
+ * - `data-reveal-dir="flip-y"` : 3D tilt side (rotationY: 28, x: -24, perspective: 900)
+ * - `data-reveal-dir="clip-left"` : wipes from left using clip-path
+ * - `data-reveal-dir="clip-right"` : wipes from right using clip-path
+ * - `data-reveal-dir="clip-down"` : wipes from top using clip-path
+ * - `data-reveal-dir="clip-center"` : expands outward from center using clip-path
+ * - `data-reveal-delay="0.15"` : custom entry delay
+ *
+ * Elements without an explicit `data-reveal-dir` automatically cycle through varied
+ * multi-angle presets so every section feels dynamic rather than top-to-bottom only.
  */
+const AUTO_REVEAL_PRESETS = [
+  "cross-left",
+  "pop",
+  "right",
+  "angle-right",
+  "scale-rotate",
+  "left",
+  "cross-right",
+  "flip-x",
+  "angle-left",
+  "scale",
+] as const;
+
+type RevealSpec = {
+  from: gsap.TweenVars;
+  to: gsap.TweenVars;
+  ease?: string;
+  duration?: number;
+};
+
+function getRevealSpec(dir: string): RevealSpec {
+  switch (dir) {
+    case "down":
+      return {
+        from: { opacity: 0, y: -40, x: 0, scale: 1, rotation: 0, skewX: 0 },
+        to: { opacity: 1, y: 0, x: 0, scale: 1, rotation: 0, skewX: 0 },
+      };
+    case "left":
+      return {
+        from: { opacity: 0, y: 0, x: -56, scale: 1, rotation: 0, skewX: 0 },
+        to: { opacity: 1, y: 0, x: 0, scale: 1, rotation: 0, skewX: 0 },
+      };
+    case "right":
+      return {
+        from: { opacity: 0, y: 0, x: 56, scale: 1, rotation: 0, skewX: 0 },
+        to: { opacity: 1, y: 0, x: 0, scale: 1, rotation: 0, skewX: 0 },
+      };
+    case "scale":
+      return {
+        from: { opacity: 0, y: 18, x: 0, scale: 0.88, rotation: 0, skewX: 0 },
+        to: { opacity: 1, y: 0, x: 0, scale: 1, rotation: 0, skewX: 0 },
+        duration: 0.85,
+      };
+    case "pop":
+      return {
+        from: { opacity: 0, y: 16, x: 0, scale: 0.72, rotation: 0, skewX: 0 },
+        to: { opacity: 1, y: 0, x: 0, scale: 1, rotation: 0, skewX: 0 },
+        ease: "back.out(1.65)",
+        duration: 0.75,
+      };
+    case "scale-rotate":
+      return {
+        from: { opacity: 0, y: 24, x: 0, scale: 0.9, rotation: -3, skewX: 0 },
+        to: { opacity: 1, y: 0, x: 0, scale: 1, rotation: 0, skewX: 0 },
+        ease: "back.out(1.3)",
+        duration: 0.85,
+      };
+    case "cross-left":
+      return {
+        from: { opacity: 0, x: -48, y: 38, scale: 0.94, rotation: -3, skewX: 0 },
+        to: { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, skewX: 0 },
+        duration: 0.9,
+      };
+    case "cross-right":
+      return {
+        from: { opacity: 0, x: 48, y: 38, scale: 0.94, rotation: 3, skewX: 0 },
+        to: { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, skewX: 0 },
+        duration: 0.9,
+      };
+    case "angle-left":
+      return {
+        from: { opacity: 0, x: -50, y: 14, scale: 0.96, rotation: -2, skewX: 8 },
+        to: { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, skewX: 0 },
+        duration: 0.85,
+      };
+    case "angle-right":
+      return {
+        from: { opacity: 0, x: 50, y: 14, scale: 0.96, rotation: 2, skewX: -8 },
+        to: { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, skewX: 0 },
+        duration: 0.85,
+      };
+    case "flip-x":
+      return {
+        from: { opacity: 0, y: 24, rotationX: 28, scale: 0.95, transformPerspective: 900 },
+        to: { opacity: 1, y: 0, rotationX: 0, scale: 1, transformPerspective: 900 },
+        duration: 0.9,
+      };
+    case "flip-y":
+      return {
+        from: { opacity: 0, x: -24, rotationY: 28, scale: 0.95, transformPerspective: 900 },
+        to: { opacity: 1, x: 0, rotationY: 0, scale: 1, transformPerspective: 900 },
+        duration: 0.9,
+      };
+    case "clip-left":
+      return {
+        from: { opacity: 0, clipPath: "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)", x: -24 },
+        to: { opacity: 1, clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", x: 0 },
+        ease: "expo.out",
+        duration: 1.0,
+      };
+    case "clip-right":
+    case "clip-rtl":
+    case "reveal-rtl":
+      return {
+        from: { opacity: 0, clipPath: "inset(0% 0% 0% 100%)", x: 35 },
+        to: { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", x: 0 },
+        ease: "expo.out",
+        duration: 1.0,
+      };
+    case "clip-down":
+    case "clip-top":
+      return {
+        from: { opacity: 0, clipPath: "inset(0% 0% 100% 0%)", y: -25 },
+        to: { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", y: 0 },
+        ease: "expo.out",
+        duration: 1.0,
+      };
+    case "clip-center":
+      return {
+        from: { opacity: 0, clipPath: "inset(12% 18% 12% 18%)", scale: 0.94 },
+        to: { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", scale: 1 },
+        ease: "expo.out",
+        duration: 0.95,
+      };
+    case "up":
+    default:
+      return {
+        from: { opacity: 0, y: 40, x: 0, scale: 1, rotation: 0, skewX: 0 },
+        to: { opacity: 1, y: 0, x: 0, scale: 1, rotation: 0, skewX: 0 },
+      };
+  }
+}
+
 export const useScrollReveal = (scope: RefObject<HTMLElement | null>) => {
   useGSAP(
     () => {
@@ -77,69 +222,85 @@ export const useScrollReveal = (scope: RefObject<HTMLElement | null>) => {
           x: 0,
           scale: 1,
           rotation: 0,
+          rotationX: 0,
+          rotationY: 0,
+          skewX: 0,
           clearProps: "all",
         });
         return;
       }
 
-      targets.forEach((element) => {
+      targets.forEach((element, index) => {
         const delay = Number(element.dataset.revealDelay ?? 0);
-        const dir = element.dataset.revealDir || (element.dataset.revealAxis === "x" ? "left" : "up");
+        const explicitDir =
+          element.dataset.revealDir || (element.dataset.revealAxis === "x" ? "left" : "");
+        const dir =
+          explicitDir || AUTO_REVEAL_PRESETS[index % AUTO_REVEAL_PRESETS.length];
 
-        // Compute starting properties based on requested animation variant
-        let initialProps: gsap.TweenVars = { opacity: 0, y: 36, x: 0, scale: 1, rotation: 0 };
-        let activeProps: gsap.TweenVars = { opacity: 1, y: 0, x: 0, scale: 1, rotation: 0 };
+        const spec = getRevealSpec(dir);
+        const duration = spec.duration ?? 0.85;
+        const ease = spec.ease ?? "power3.out";
 
-        if (dir === "down") {
-          initialProps = { opacity: 0, y: -36, x: 0, scale: 1, rotation: 0 };
-        } else if (dir === "left") {
-          initialProps = { opacity: 0, y: 0, x: -45, scale: 1, rotation: 0 };
-        } else if (dir === "right") {
-          initialProps = { opacity: 0, y: 0, x: 45, scale: 1, rotation: 0 };
-        } else if (dir === "scale") {
-          initialProps = { opacity: 0, y: 15, x: 0, scale: 0.92, rotation: 0 };
-        } else if (dir === "scale-rotate") {
-          initialProps = { opacity: 0, y: 20, x: 0, scale: 0.94, rotation: -1.5 };
-        } else if (dir === "clip-left") {
-          initialProps = { opacity: 0, clipPath: "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)", x: -20 };
-          activeProps = { opacity: 1, clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", x: 0 };
-        } else if (dir === "clip-right" || dir === "clip-rtl" || dir === "reveal-rtl") {
-          // Reveal from Right to Left: unmasks from the right edge toward the left
-          initialProps = { opacity: 0, clipPath: "inset(0% 0% 0% 100%)", x: 35 };
-          activeProps = { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", x: 0 };
-        } else if (dir === "clip-down" || dir === "clip-top") {
-          initialProps = { opacity: 0, clipPath: "inset(0% 0% 100% 0%)", y: -25 };
-          activeProps = { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", y: 0 };
-        }
+        gsap.set(element, spec.from);
 
-        gsap.set(element, initialProps);
+        const animateIn = () =>
+          gsap.to(element, {
+            ...spec.to,
+            duration,
+            delay,
+            ease,
+            overwrite: "auto",
+          });
+
+        const animateOut = () =>
+          gsap.to(element, {
+            ...spec.from,
+            duration: 0.4,
+            delay: 0,
+            ease: "power2.in",
+            overwrite: "auto",
+          });
 
         ScrollTrigger.create({
           trigger: element,
           start: "top 92%",
-          once: true,
+          end: "bottom 8%",
           invalidateOnRefresh: true,
-          onEnter: () =>
-            gsap.to(element, {
-              ...activeProps,
-              duration: 0.9,
-              delay,
-              ease: "power3.out",
-              overwrite: "auto",
-            }),
+          onEnter: animateIn,
+          onEnterBack: animateIn,
+          onLeave: animateOut,
+          onLeaveBack: animateOut,
         });
       });
 
       masks.forEach((element) => {
         gsap.set(element, { clipPath: "inset(0% 0% 100% 0%)" });
 
+        const revealIn = () =>
+          gsap.to(element, {
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 1.15,
+            ease: "expo.out",
+            overwrite: "auto",
+          });
+
+        const revealOut = () =>
+          gsap.to(element, {
+            clipPath: "inset(0% 0% 100% 0%)",
+            duration: 0.45,
+            ease: "power2.in",
+            overwrite: "auto",
+          });
+
         ScrollTrigger.create({
           trigger: element,
           start: "top 92%",
-          once: true,
+          end: "bottom 8%",
           invalidateOnRefresh: true,
-          onEnter: () =>
-            gsap.to(element, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.25, ease: "expo.out", overwrite: "auto" }),
+          onEnter: revealIn,
+          onEnterBack: revealIn,
+          onLeave: revealOut,
+          onLeaveBack: revealOut,
         });
       });
     },
@@ -263,9 +424,26 @@ export const revealLines = (
       : ScrollTrigger.create({
           trigger: element,
           start: "top 95%",
-          once: true,
+          end: "bottom 5%",
           invalidateOnRefresh: true,
           onEnter: () => play("down"),
+          onEnterBack: () => play("up"),
+          onLeave: () =>
+            gsap.to(pieces, {
+              yPercent: -120,
+              opacity: 0,
+              duration: 0.35,
+              ease: "power2.in",
+              overwrite: "auto",
+            }),
+          onLeaveBack: () =>
+            gsap.to(pieces, {
+              yPercent: 120,
+              opacity: 0,
+              duration: 0.35,
+              ease: "power2.in",
+              overwrite: "auto",
+            }),
         });
 
   // If already inside the viewport or near the top on initial load, trigger entry immediately

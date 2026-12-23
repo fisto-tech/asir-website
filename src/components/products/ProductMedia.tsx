@@ -8,6 +8,7 @@ type ProductMediaProps = {
   src: string;
   alt: string;
   lidImage?: string;
+  stackedImage?: string;
   capacity?: string;
   category?: string;
   className?: string;
@@ -31,18 +32,24 @@ const defaultDetailShots = [
  * Product hero image: masked clip reveal on load, gentle parallax on scroll and
  * a subtle continuous float that stops under reduced-motion.
  */
-export function ProductMedia({ src, alt, lidImage, className }: ProductMediaProps) {
+export function ProductMedia({ src, alt, lidImage, stackedImage, className }: ProductMediaProps) {
   const root = useRef<HTMLDivElement | null>(null);
-  const detailShots = lidImage
-    ? [
-        {
+  const detailShots = [
+    lidImage
+      ? {
           src: lidImage,
           alt: `${alt} — lid closure detail`,
           caption: "Closure detail",
-        },
-        defaultDetailShots[1],
-      ]
-    : defaultDetailShots;
+        }
+      : defaultDetailShots[0],
+    stackedImage
+      ? {
+          src: stackedImage,
+          alt: `${alt} — stacked pails`,
+          caption: "Stacked",
+        }
+      : defaultDetailShots[1],
+  ];
 
   useGSAP(
     () => {
@@ -87,7 +94,9 @@ export function ProductMedia({ src, alt, lidImage, className }: ProductMediaProp
               className={
                 shot.src.includes("/product-images/")
                   ? "relative block h-[145px] sm:h-[180px] md:h-[210px] lg:h-[11.5vw] overflow-hidden rounded-[14px] lg:rounded-[0.8vw] bg-[#e9ecef] border border-[#d6dae0]"
-                  : "relative block h-[145px] sm:h-[180px] md:h-[210px] lg:h-[11.5vw] overflow-hidden rounded-[14px] lg:rounded-[0.8vw] bg-[#cde2fd]/50 border border-[#b8d6fa]/60"
+                  : shot.src.includes("/products/third/")
+                    ? "relative block h-[145px] sm:h-[180px] md:h-[210px] lg:h-[11.5vw] overflow-hidden rounded-[14px] lg:rounded-[0.8vw] bg-[#fdf4ec] border border-[#eadfce]"
+                    : "relative block h-[145px] sm:h-[180px] md:h-[210px] lg:h-[11.5vw] overflow-hidden rounded-[14px] lg:rounded-[0.8vw] bg-[#cde2fd]/50 border border-[#b8d6fa]/60"
               }
             >
               <Image
@@ -98,7 +107,9 @@ export function ProductMedia({ src, alt, lidImage, className }: ProductMediaProp
                 className={
                   shot.src.includes("/product-images/")
                     ? "ambient-media-slow object-contain p-3 sm:p-4 drop-shadow-[0_6px_14px_rgba(0,0,0,0.16)] transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/shot:scale-108"
-                    : "ambient-media-slow object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/shot:scale-108"
+                    : shot.src.includes("/products/third/")
+                      ? "ambient-media-slow object-contain p-1.5 sm:p-2 transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/shot:scale-108"
+                      : "ambient-media-slow object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/shot:scale-108"
                 }
               />
             </span>

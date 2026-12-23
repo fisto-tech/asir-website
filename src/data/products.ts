@@ -851,3 +851,9 @@ export const lidImageFor = (product: Product): string => {
   // Yellow plain lid for all other plain paint, lube, and agro models
   return "/images/products/product-images/yellow.webp";
 };
+
+/** 3rd product detail image mapped directly from the product's plain code. */
+export const thirdImageFor = (product: Product): string => {
+  const filename = product.codes.plain.trim().replace(/\//g, "_");
+  return `/images/products/third/${filename}.webp`;
+};

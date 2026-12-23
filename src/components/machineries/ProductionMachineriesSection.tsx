@@ -39,11 +39,11 @@ export function ProductionMachineriesSection() {
                 <span className="text-[#0066cc]">Decoration & Moulding Lines.</span>
               </h2>
               <p className="mt-3 lg:mt-[0.8vw] text-[14.5px] sm:text-[16px] lg:text-[1.05vw] leading-relaxed text-slate-600">
-                Three dedicated in-house decoration lines combined with automated injection cells provide complete flexibility, photographic fidelity, and industrial endurance for every packaging run.
+                Three dedicated in-house decoration lines combined with automated injection cells provide complete flexibility, photographic fidelity, and industrial endurance for every packaging run. Because moulding and branding happen side by side under one roof, we handle both custom short runs and high-volume orders without handoff delays. The result is sharp, scuff-resistant graphics fused directly to sturdy, leak-proof containers that are ready for real-world shipping and retail shelves.
               </p>
             </div>
-            {/* Right column: Floating container in marked position */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end items-center relative z-20">
+            {/* Right column: Floating container shifted slightly left for balanced spacing */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-center lg:-translate-x-10 items-center relative z-20">
               <HeroFloatingContainer />
             </div>
           </div>

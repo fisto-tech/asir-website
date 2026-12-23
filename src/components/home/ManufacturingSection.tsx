@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import { Cog, Printer, ShieldCheck, CheckCircle2, type LucideIcon } from "lucide-react";
+import { Reveal } from "@/components/motion/Reveal";
 
 type Feature = {
   title: string;
   subtitle: string;
   icon: LucideIcon;
   color: string;
+  revealDir: string;
 };
 
 export function ManufacturingSection() {
@@ -17,24 +19,28 @@ export function ManufacturingSection() {
       subtitle: "High-tonnage hydraulic & electric moulding with micron accuracy",
       icon: Cog,
       color: "#0284c7", // Technical cyan/blue
+      revealDir: "left",
     },
     {
       title: "Robotic Labelling",
       subtitle: "In-mould labelling (IML) and automated multi-axis transfer",
       icon: Printer,
       color: "#0066cc", // Technical brand blue
+      revealDir: "right",
     },
     {
       title: "Hermetic Tooling",
       subtitle: "Custom-built multi-cavity dies ensuring zero leakage",
       icon: ShieldCheck,
       color: "#059669", // Precision emerald green
+      revealDir: "left",
     },
     {
       title: "Triple-Gate QC",
       subtitle: "Comprehensive drop-weight, seal load and pressure testing",
       icon: CheckCircle2,
       color: "#7c3aed", // Industrial violet
+      revealDir: "right",
     },
   ];
 
@@ -60,13 +66,15 @@ export function ManufacturingSection() {
         }}
       />
 
-      <div className="shell relative z-10 max-w-[1440px] lg:max-w-[92vw] px-5 sm:px-8 lg:px-[4vw]">
+      <Reveal className="shell relative z-10 max-w-[1440px] lg:max-w-[92vw] px-5 sm:px-8 lg:px-[4vw]">
         {/* 2-Column Grid: Interchanged Left Image / Right Content */}
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-[3vw]">
           
           {/* Left Column (5 cols): Rounded Corner Facility Photo */}
           <div className="order-2 lg:order-1 lg:col-span-5 flex flex-col justify-center">
             <div
+              data-reveal
+              data-reveal-dir="clip-left"
               className="relative w-full h-[300px] sm:h-[340px] lg:h-[27vw] overflow-hidden rounded-[24px] lg:rounded-[1.7vw] border border-[#cfe6fa] bg-slate-900 shadow-xl transition-all duration-500 hover:shadow-2xl"
             >
               <Image
@@ -89,14 +97,17 @@ export function ManufacturingSection() {
               <h2
                 className="font-display text-[2.5rem] sm:text-[3.25rem] lg:text-[3.3vw] font-bold tracking-tight text-slate-900 leading-[1.06]"
               >
-                <span className="block text-slate-900">Where Design</span>
-                <span className="block text-slate-900">
+                <span data-reveal data-reveal-dir="up" className="block text-slate-900">Where Design</span>
+                <span data-reveal data-reveal-dir="right" data-reveal-delay="0.08" className="block text-slate-900">
                   Meets <span className="text-[#194e9e]">Manufacturing</span>
                 </span>
               </h2>
 
               {/* Formatted Narrative */}
               <p
+                data-reveal
+                data-reveal-dir="up"
+                data-reveal-delay="0.16"
                 className="mt-3.5 lg:mt-[0.9vw] text-[15px] sm:text-[16px] lg:text-[1.05vw] leading-[1.6] text-slate-600 font-normal max-w-[540px] lg:max-w-[36vw]"
               >
                 Our manufacturing facility brings moulding, robotic decoration, and quality auditing together under one roof—ensuring airtight seal integrity and reliable production timelines.
@@ -104,11 +115,14 @@ export function ManufacturingSection() {
 
               {/* 2 Per Row Grid: [Icon] [Text] horizontal alignment */}
               <div className="mt-8 lg:mt-[1.8vw] grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-5 lg:gap-x-[2vw] lg:gap-y-[1.4vw] pt-1">
-                {features.map((feature) => {
+                {features.map((feature, idx) => {
                   const IconComponent = feature.icon;
                   return (
                     <div
                       key={feature.title}
+                      data-reveal
+                      data-reveal-dir={feature.revealDir}
+                      data-reveal-delay={String(0.18 + idx * 0.08)}
                       className="group flex items-start gap-3.5 lg:gap-[0.8vw] transition-transform duration-300 hover:translate-x-1"
                     >
                       {/* Big Icon without card box - direct colored icon */}
@@ -139,7 +153,7 @@ export function ManufacturingSection() {
           </div>
 
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
