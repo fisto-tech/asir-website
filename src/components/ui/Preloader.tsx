@@ -152,7 +152,7 @@ export function Preloader() {
           <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.14em] text-charcoal/45 uppercase">
             <span>Loading</span>
             <span className="tabular-nums font-medium text-charcoal/65">
-              {String(progress).padStart(3, "0")}%
+              {String(progress).padStart(2, "0")}%
             </span>
           </div>
         </div>

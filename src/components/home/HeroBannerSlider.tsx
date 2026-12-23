@@ -109,6 +109,7 @@ export function HeroBannerSlider() {
 
   // Deduplicated frame cache keyed by frameBasePath (so reused agro/lube only loads once)
   const cacheRef = useRef<Map<string, (HTMLImageElement | null)[]>>(new Map());
+  const frameStepRef = useRef<number>(1);
   const activeIndexRef = useRef<number>(0);
   const lastDrawKeyRef = useRef<string>("");
   const currentProgressRef = useRef<number>(0);
@@ -265,6 +266,11 @@ export function HeroBannerSlider() {
   useEffect(() => {
     let isMounted = true;
 
+    // On mobile & tablet (< 1024px), load every 2nd frame to halve download size & RAM usage
+    const isMobileOrTablet = window.innerWidth < 1024;
+    const step = isMobileOrTablet ? 2 : 1;
+    frameStepRef.current = step;
+
     // Collect unique sequences in display order
     const seen = new Set<string>();
     const uniqueSequences: { basePath: string; count: number }[] = [];
@@ -324,7 +330,7 @@ export function HeroBannerSlider() {
 
       const firstSeq = uniqueSequences[0];
       if (firstSeq) {
-        for (let i = 1; i < Math.min(24, firstSeq.count); i++) {
+        for (let i = step; i < Math.min(24, firstSeq.count); i += step) {
           addCritical(firstSeq.basePath, i);
         }
       }
@@ -336,7 +342,7 @@ export function HeroBannerSlider() {
 
       const bgQueue: { basePath: string; index: number }[] = [];
       for (const seq of uniqueSequences) {
-        for (let i = 1; i < seq.count; i++) {
+        for (let i = step; i < seq.count; i += step) {
           const key = `${seq.basePath}:${i}`;
           if (!criticalSet.has(key)) {
             bgQueue.push({ basePath: seq.basePath, index: i });
