@@ -130,7 +130,7 @@ export const applications: Application[] = [
       "Weight-marked pails for oil and grease — 2 KG and 5 KG, 20 KG, and the 5 litre round A5.",
     longBlurb:
       "The K-series weight-marked containers — 2 KG, 5 KG, 20 KG — and the 5 litre round A5.",
-    image: "/images/applications/lube.jpg",
+    image: "/images/applications/lube.webp",
     imageAlt: "Red plastic industrial pail container for lubricants with white lid",
   },
 ];
