@@ -21,7 +21,7 @@ export const heroProducts: HeroProduct[] = [
     id: "1l-paint-pail-p1a",
     size: "1 Litre",
     img: "/images/products/product-images/1ltr.webp",
-    code: "P1a",
+    code: "P1A",
   },
   {
     id: "4l-paint-pail-p4",
@@ -39,37 +39,37 @@ export const heroProducts: HeroProduct[] = [
     id: "5l-square-interlock-pail-f5",
     size: "5 Litre",
     img: "/images/products/product-images/5kgsquare.webp",
-    code: "F5p",
+    code: "F5P",
   },
   {
     id: "10l-paint-pail-p10",
     size: "10 Litre",
     img: "/images/products/product-images/10ltr.webp",
-    code: "P10p",
+    code: "P10P",
   },
   {
     id: "15l-square-interlock-pail-f15",
     size: "15 Litre",
     img: "/images/products/product-images/15ltr.webp",
-    code: "F15p",
+    code: "F15P",
   },
   {
     id: "17l-square-interlock-pail-f17i",
     size: "17 Litre",
     img: "/images/products/product-images/17kgsquare.webp",
-    code: "F17ip",
+    code: "F17IP",
   },
   {
     id: "17l-square-outer-lock-pail-f17o",
     size: "17 Litre",
     img: "/images/products/product-images/17kgsquaarelock.webp",
-    code: "F17op",
+    code: "F17OP",
   },
   {
     id: "20l-paint-pail-p20a",
     size: "20 Litre",
     img: "/images/products/product-images/20Ltr.webp",
-    code: "P20ap",
+    code: "P20AP",
   },
   {
     id: "1kg-storage-pail-k1",
@@ -93,13 +93,13 @@ export const heroProducts: HeroProduct[] = [
     id: "10kg-storage-pail-k10",
     size: "10 Kg",
     img: "/images/products/product-images/10kg.webp",
-    code: "K10p",
+    code: "K10P",
   },
   {
     id: "20kg-storage-pail-k20",
     size: "20 Kg",
     img: "/images/products/product-images/20kg.webp",
-    code: "K20p",
+    code: "K20P",
   },
 ];
 

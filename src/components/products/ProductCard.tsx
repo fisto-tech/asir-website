@@ -78,7 +78,7 @@ export function ProductCard({
               >
                 {product.name.toUpperCase()}{" "}
                 <span
-                  className="font-semibold text-blue-100 group-hover:text-[#1a6b96]/85 text-[11px] sm:text-[11.5px] xl:text-[12px] lg:text-[0.8vw] lowercase transition-colors duration-300"
+                  className="font-semibold text-blue-100 group-hover:text-[#1a6b96]/85 text-[11px] sm:text-[11.5px] xl:text-[12px] lg:text-[0.8vw] uppercase transition-colors duration-300"
                 >
                   ({product.codes.plain})
                 </span>

@@ -102,6 +102,7 @@ function getFrameUrl(basePath: string, index: number): string {
 
 export function HeroBannerSlider() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const stickyRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const textSlideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const progressBarRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -203,7 +204,6 @@ export function HeroBannerSlider() {
       const dy = Math.round(slide.liftImage ? ch - dh : (ch - dh) / 2);
 
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, 0, 0, iw, ih, dx, dy, dw, dh);
 
       // Only memoize the key when the exact target frame was drawn so fallbacks always upgrade
@@ -222,7 +222,7 @@ export function HeroBannerSlider() {
       const localProgress =
         slideIdx === SLIDE_COUNT - 1 && clamped >= 1 ? 1 : scaled - slideIdx;
       const slide = HERO_SLIDES[slideIdx];
-      const frameIdx = Math.round(localProgress * (slide.frameCount - 1));
+      const frameIdx = Math.floor(localProgress * (slide.frameCount - 1));
 
       drawFrame(slideIdx, frameIdx, force);
 
@@ -290,8 +290,17 @@ export function HeroBannerSlider() {
           return;
         }
         const img = new window.Image();
+        img.decoding = "async";
         img.src = getFrameUrl(basePath, index);
-        img.onload = () => {
+        img.onload = async () => {
+          if (!isMounted) return;
+          try {
+            if (typeof img.decode === "function") {
+              await img.decode();
+            }
+          } catch {
+            // Ignore decode errors; fallback checks naturalWidth on draw
+          }
           if (!isMounted) return;
           arr[index] = img;
           resolve();
@@ -413,7 +422,11 @@ export function HeroBannerSlider() {
         trigger: sectionRef.current,
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.6,
+        pin: stickyRef.current,
+        pinSpacing: false,
+        pinType: "fixed",
+        anticipatePin: 1,
+        scrub: true,
         onUpdate: (self) => {
           renderFromProgress(self.progress);
         },
@@ -509,7 +522,10 @@ export function HeroBannerSlider() {
       aria-label="Featured Industrial Container Solutions"
       className="relative w-full h-[680vh] bg-[#060d18] select-none"
     >
-      <div className="sticky top-0 w-full h-screen min-h-[620px] overflow-hidden bg-[#060d18]">
+      <div
+        ref={stickyRef}
+        className="w-full h-screen min-h-[620px] overflow-hidden bg-[#060d18]"
+      >
       {/* Full-bleed Canvas for On-Scroll Video Frame Scrubbing */}
       <canvas
         ref={canvasRef}
@@ -555,7 +571,7 @@ export function HeroBannerSlider() {
       <div className="relative z-10 h-full w-full flex flex-col justify-between pt-[96px] sm:pt-[110px] pb-8 sm:pb-10 px-5 sm:px-8 lg:px-[4vw]">
         {/* Main Typography Stack (Alternates Left / Right: 1=L, 2=R, 3=L, 4=R) */}
         <div
-          className={`my-auto max-w-[560px] lg:max-w-[38vw] transition-all duration-500 ${
+          className={`my-auto w-full max-w-[560px] lg:max-w-[38vw] ${
             isRightAligned ? "ml-auto text-right" : "mr-auto text-left"
           }`}
         >

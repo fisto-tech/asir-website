@@ -19,6 +19,7 @@ import {
   getProduct,
   getRelatedProducts,
   lidsFor,
+  printingTypesFor,
   products,
 } from "@/data/products";
 import { site } from "@/data/site";
@@ -84,8 +85,8 @@ export default async function ProductPage({ params }: PageProps) {
     { label: "OFC (Optimum Filling Capacity)", value: ofcValue },
     { label: "Height", value: product.specs.height },
     { label: "Bottom", value: product.specs.bottom },
-    { label: "Weight", value: product.specs.weight ?? "Available on enquiry" },
     { label: "Lid Options / Lock Type", value: lidAndLockValue },
+    { label: "Printing Type", value: printingTypesFor(product).join(", ") },
   ];
 
   const structuredData = {
@@ -106,8 +107,8 @@ export default async function ProductPage({ params }: PageProps) {
       { "@type": "PropertyValue", name: "OFC (Optimum Filling Capacity)", value: ofcValue },
       { "@type": "PropertyValue", name: "Height", value: product.specs.height },
       { "@type": "PropertyValue", name: "Bottom", value: product.specs.bottom },
-      { "@type": "PropertyValue", name: "Weight", value: product.specs.weight ?? "Available on enquiry" },
       { "@type": "PropertyValue", name: "Lid Options / Lock Type", value: lidAndLockValue },
+      { "@type": "PropertyValue", name: "Printing Type", value: printingTypesFor(product).join(", ") },
       { "@type": "PropertyValue", name: "Product codes", value: codesFor(product).join(", ") },
       ...(product.codes.tin
         ? [{ "@type": "PropertyValue", name: "Tinned code", value: product.codes.tin }]

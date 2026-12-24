@@ -218,70 +218,78 @@ export function FeaturesSection({ index = "02" }: Props) {
         });
 
         const tl = gsap.timeline({
-          onComplete: () => {
-            autoPopLoop.play();
-          },
           scrollTrigger: {
             trigger: containerRef.current,
-            start: "top 85%",
-            once: true,
+            start: "top 90%",
+            end: "center 48%",
+            scrub: 1,
           },
         });
 
         // 1. Header reveal
         tl.from(".feature-header-left", {
-          x: -25,
+          x: -36,
           opacity: 0,
-          duration: 0.8,
+          duration: 0.6,
           ease: "power3.out",
         })
         .from(
           ".feature-header-right",
           {
-            x: 25,
+            x: 36,
             opacity: 0,
-            duration: 0.8,
+            duration: 0.6,
             ease: "power3.out",
           },
-          "-=0.6"
+          "<"
         )
 
         // 2. Center Pail Visual
         .from(
           ".feature-center-pails",
           {
-            scale: 0.85,
+            scale: 0.72,
             opacity: 0,
-            duration: 0.9,
-            ease: "back.out(1.2)",
+            duration: 0.7,
+            ease: "power3.out",
           },
-          "-=0.5"
+          "-=0.4"
         )
 
-        // 3. Circular Orbit Arcs
+        // 3. Outer Dashed Ring + Circular Orbit Arcs
+        .from(
+          ".feature-dashed-ring",
+          {
+            scale: 0.8,
+            opacity: 0,
+            duration: 0.7,
+            ease: "power2.out",
+          },
+          "<0.05"
+        )
         .from(
           ".feature-orbit-arc",
           {
             opacity: 0,
-            scale: 0.94,
-            duration: 0.7,
-            stagger: 0.08,
+            scale: 0.86,
+            duration: 0.6,
+            stagger: 0.06,
             ease: "power2.out",
           },
-          "-=0.7"
+          "<0.1"
         )
 
-        // 4. Staggered 8 Feature Nodes
+        // 4. Staggered 8 Feature Nodes radiating into final positions
         .from(
           ".feature-node",
           {
-            scale: 0.7,
+            scale: 0.55,
             opacity: 0,
-            duration: 0.7,
-            stagger: 0.06,
+            duration: 0.55,
+            stagger: 0.07,
             ease: "back.out(1.4)",
           },
-          "-=0.4"
+          "-=0.35"
         );
 
         // Pause auto-pop only when cursor specifically hovers over a feature node
@@ -421,7 +429,7 @@ export function FeaturesSection({ index = "02" }: Props) {
             {/* Outer subtle dashed engineering orbit ring connecting the 8 feature nodes */}
             <div
               aria-hidden
-              className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[430px] h-[430px] md:w-[445px] md:h-[445px] lg:w-[32vw] lg:h-[32vw] rounded-full border border-dashed border-[#024182]/12 z-0"
+              className="feature-dashed-ring pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[430px] h-[430px] md:w-[445px] md:h-[445px] lg:w-[32vw] lg:h-[32vw] rounded-full border border-dashed border-[#024182]/12 z-0"
             />
 
             {/* Arrow Circle with Fading Opacity on Trailing Edges */}
