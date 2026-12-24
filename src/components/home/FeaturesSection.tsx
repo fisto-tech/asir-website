@@ -218,11 +218,13 @@ export function FeaturesSection({ index = "02" }: Props) {
         });
 
         const tl = gsap.timeline({
+          onComplete: () => {
+            autoPopLoop.play();
+          },
           scrollTrigger: {
             trigger: containerRef.current,
-            start: "top 90%",
-            end: "center 48%",
-            scrub: 1,
+            start: "top 75%",
+            once: true,
           },
         });
 
@@ -230,7 +232,7 @@ export function FeaturesSection({ index = "02" }: Props) {
         tl.from(".feature-header-left", {
           x: -36,
           opacity: 0,
-          duration: 0.6,
+          duration: 0.45,
           ease: "power3.out",
         })
         .from(
@@ -238,7 +240,7 @@ export function FeaturesSection({ index = "02" }: Props) {
           {
             x: 36,
             opacity: 0,
-            duration: 0.6,
+            duration: 0.45,
             ease: "power3.out",
           },
           "<"
@@ -250,10 +252,10 @@ export function FeaturesSection({ index = "02" }: Props) {
           {
             scale: 0.72,
             opacity: 0,
-            duration: 0.7,
+            duration: 0.5,
             ease: "power3.out",
           },
-          "-=0.4"
+          "-=0.2"
         )
 
         // 3. Outer Dashed Ring + Circular Orbit Arcs
@@ -262,7 +264,7 @@ export function FeaturesSection({ index = "02" }: Props) {
           {
             scale: 0.8,
             opacity: 0,
-            duration: 0.7,
+            duration: 0.45,
             ease: "power2.out",
           },
           "<0.05"
@@ -272,24 +274,23 @@ export function FeaturesSection({ index = "02" }: Props) {
           {
             opacity: 0,
             scale: 0.86,
-            duration: 0.6,
-            stagger: 0.06,
+            duration: 0.4,
+            stagger: 0.05,
             ease: "power2.out",
           },
-          "<0.1"
-        )
+          "<0.05"
+        );
 
-        // 4. Staggered 8 Feature Nodes radiating into final positions
-        .from(
+        // 4. Reveal all 8 Feature Nodes together at the same time
+        tl.from(
           ".feature-node",
           {
             scale: 0.55,
             opacity: 0,
-            duration: 0.55,
-            stagger: 0.07,
+            duration: 0.7,
             ease: "back.out(1.4)",
           },
-          "-=0.35"
+          "-=0.25"
         );
 
         // Pause auto-pop only when cursor specifically hovers over a feature node

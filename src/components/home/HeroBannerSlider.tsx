@@ -401,9 +401,19 @@ export function HeroBannerSlider() {
     };
     window.addEventListener("resize", onResize, { passive: true });
 
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && stickyRef.current) {
+      ro = new ResizeObserver(() => {
+        if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = requestAnimationFrame(resizeCanvas);
+      });
+      ro.observe(stickyRef.current);
+    }
+
     return () => {
       isMounted = false;
       window.removeEventListener("resize", onResize);
+      if (ro) ro.disconnect();
       if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
     };
   }, [ensureCacheArray, renderFromProgress, resizeCanvas]);
