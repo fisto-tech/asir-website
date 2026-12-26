@@ -21,6 +21,7 @@ import {
   lidsFor,
   printingTypesFor,
   products,
+  thirdImageFor,
 } from "@/data/products";
 import { site } from "@/data/site";
 import { swatches } from "@/lib/colors";
@@ -174,7 +175,7 @@ export default async function ProductPage({ params }: PageProps) {
       </Reveal>
 
       {/* Quality and Inspection */}
-      <ProductQualityInspection />
+      <ProductQualityInspection finishedGoodsImage={thirdImageFor(product)} />
 
       {/* Related */}
       <section className="bg-white pt-3 sm:pt-4 lg:pt-[1vw] pb-3 sm:pb-4 lg:pb-[1.5vw]">

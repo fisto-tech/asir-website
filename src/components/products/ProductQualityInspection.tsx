@@ -100,7 +100,13 @@ const inspectionStages: InspectionStage[] = [
   },
 ];
 
-export function ProductQualityInspection({ className = "" }: { className?: string } = {}) {
+export function ProductQualityInspection({
+  className = "",
+  finishedGoodsImage,
+}: {
+  className?: string;
+  finishedGoodsImage?: string;
+} = {}) {
   const pathname = usePathname();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
@@ -304,7 +310,11 @@ export function ProductQualityInspection({ className = "" }: { className?: strin
             >
               <div data-image-el className="relative h-full w-full">
                 <Image
-                  src={stage.image}
+                  src={
+                    stage.id === "finished-goods" && finishedGoodsImage
+                      ? finishedGoodsImage
+                      : stage.image
+                  }
                   alt={stage.imageAlt}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 45vw"
